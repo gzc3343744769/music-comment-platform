@@ -63,7 +63,7 @@ html.theme-glass body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--app-wallpaper, url('/wallpapers/home-wear.jpg')) center center / cover no-repeat;
+  background: var(--app-wallpaper, url('/wallpapers/shade-girl.jpg')) center center / cover no-repeat;
   /* 照片本身提亮、加饱和，抵掉压缩带来的灰 */
   filter: brightness(1.09) saturate(1.07) contrast(1.04);
 }
