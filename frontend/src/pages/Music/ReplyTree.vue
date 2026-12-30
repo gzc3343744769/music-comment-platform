@@ -356,4 +356,3 @@ WITH RECURSIVE reply_cte AS (
 SELECT comment_id, reply_to_id, depth FROM reply_cte;`
 </script>
 
-<style src="../../styles/Dashboard.scss" lang="scss" />

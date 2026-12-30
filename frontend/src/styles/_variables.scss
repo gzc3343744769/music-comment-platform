@@ -24,7 +24,8 @@ $font-size-larger:        1.1rem;
 $font-size-mini:          0.9rem;
 $font-size-index:         0.7rem;
 
-$font-family-base: 'Montserrat', sans-serif;
+// 系统字体栈：中文优先 PingFang/微软雅黑，避免外链字体阻塞与国内网络不可达
+$font-family-base: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
 
 // Color system
 //

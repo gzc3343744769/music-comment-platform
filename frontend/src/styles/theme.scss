@@ -2,16 +2,18 @@
  * Customized version of bootstrap using variables from _variables.scss.
  * This file is loaded via separate loader thus allowing to use original bootstrap classes (e.g. .btn-default) through out the app.
  */
-@import url('https://fonts.googleapis.com/css?family=Montserrat:300,400,600,700,800');
 @import '../../node_modules/bootstrap/scss/functions';
 @import 'variables';
 @import 'theme-variables';
 @import 'mixins';
 @import '../../node_modules/bootstrap/scss/bootstrap';
 @import '../fonts/flaticon/flaticon';
-@import '../../node_modules/animate.css/animate';
+// animate.css 已在 main.ts 引入，此处不再重复打包
 @import 'base';
 @import 'overrides';
 @import 'general';
 @import 'utils';
 @import 'glass';
+// Dashboard 页面样式全局只引入一次（原为 4 个页面各自 <style src> 重复引入，
+// 会重复打包且触发 plugin-vue 对共享样式文件的并行转换竞态）
+@import 'Dashboard';

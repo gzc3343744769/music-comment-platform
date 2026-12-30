@@ -356,4 +356,3 @@ watch(filterSelected, fetchTrends)
 watch(granularity, fetchTrends)
 </script>
 
-<style src="../../styles/Dashboard.scss" lang="scss" />

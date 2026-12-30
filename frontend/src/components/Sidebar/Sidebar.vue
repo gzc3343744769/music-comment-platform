@@ -35,7 +35,10 @@ watch(() => route.fullPath, () => {
     class="sidebar-collapse"
     :visible="sidebarOpened"
   >
-    <nav :class="{ sidebar: true, 'sidebar-right': sidebarPosition === 'right' }">
+    <nav
+      :class="{ sidebar: true, 'sidebar-right': sidebarPosition === 'right' }"
+      aria-label="主导航"
+    >
       <header class="logo">
         <router-link to="/app">
           <img
@@ -103,6 +106,8 @@ watch(() => route.fullPath, () => {
           type="button"
           class="consoleEntry"
           :class="{ 'is-open': sqlConsoleOpen }"
+          :aria-expanded="sqlConsoleOpen"
+          aria-label="打开或关闭 SQL 运行日志"
           @click="toggleSqlConsole"
         >
           <span class="entryIcon"><i class="la la-terminal" /></span>

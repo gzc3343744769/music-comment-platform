@@ -31,9 +31,13 @@ function switchSidebarMethod() {
       <ResourceFilter />
       <BNavItem
         class="d-md-none"
+        aria-label="打开或关闭导航菜单"
         @click="switchSidebarMethod"
       >
-        <i class="fa fa-bars px-1" />
+        <i
+          class="fa fa-bars px-1"
+          aria-hidden="true"
+        />
       </BNavItem>
     </BNavbarNav>
   </BNavbar>

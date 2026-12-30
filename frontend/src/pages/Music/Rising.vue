@@ -289,7 +289,6 @@ WHERE p.is_current = 1
 --       否则"掉赞"（cur < prev）时无符号减法下溢直接报错 1690`
 </script>
 
-<style src="../../styles/Dashboard.scss" lang="scss" />
 
 <style lang="scss" scoped>
 /* 评论内容列：限高 + 上下滚动，长评不再撑爆行高（约 4 行） */

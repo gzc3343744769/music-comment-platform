@@ -871,4 +871,3 @@ onMounted(async () => {
 }
 </style>
 
-<style src="../../styles/Dashboard.scss" lang="scss" />
