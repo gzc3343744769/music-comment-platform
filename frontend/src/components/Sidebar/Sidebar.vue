@@ -15,9 +15,8 @@ const activeItem = computed(() => layoutStore.sidebarActiveElement)
 const sidebarPosition = computed(() => layoutStore.sidebarPosition)
 
 function setActiveByRoute() {
-  const paths = route.fullPath.split('/')
-  paths.pop()
-  layoutStore.changeSidebarActive(paths.join('/') as unknown as number)
+  // 传完整路由，分组高亮只在子链接精确命中时点亮（避免 /app/main/* 全部点亮「分析总览」）
+  layoutStore.changeSidebarActive(route.fullPath as unknown as number)
 }
 
 onMounted(() => {
@@ -26,6 +25,10 @@ onMounted(() => {
 
 watch(() => route.fullPath, () => {
   setActiveByRoute()
+  // 移动端抽屉：切页后自动收起，不遮住正文（桌面端侧栏常驻，不受影响）
+  if (window.innerWidth < 768 && !layoutStore.sidebarStatic) {
+    layoutStore.toggleSidebar()
+  }
 })
 </script>
 

@@ -4,7 +4,7 @@
       分析总览 <small>资源热度榜 · stats_daily 物化</small>
     </h1>
     <BRow>
-      <!-- 统计卡：复用模板 Widget -->
+      <!-- 统计卡：1227 完整版 KPI 卡（柱状 / 面积折线 / 头像网络 / 区间滑杆） -->
       <BCol
         v-for="card in statCards"
         :key="card.title"
@@ -12,22 +12,214 @@
         sm="6"
         xs="12"
       >
-        <div class="pb-xlg h-100">
+        <div
+          class="pb-xlg h-100 kpi-card"
+          :class="`kpi-card--${card.kind}`"
+        >
           <Widget
             class="h-100 mb-0"
             :title="card.title"
-            close
           >
-            <div class="d-flex justify-content-between align-items-center mb-lg">
-              <h2>{{ card.value }}</h2>
-              <i
-                class="la text-success"
-                :class="card.icon"
-              />
-            </div>
-            <div class="d-flex flex-wrap justify-content-between">
-              <div class="mt">
-                <h6>{{ card.sub }}</h6>
+            <div class="kpi-inner">
+              <div class="kpi-top">
+                <h2 class="stat-value">{{ card.display }}</h2>
+                <svg
+                  v-if="card.kind === 'bars'"
+                  class="kpi-spark"
+                  viewBox="0 0 132 46"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 15H64L118 33"
+                    fill="none"
+                    stroke="rgba(34,38,44,0.28)"
+                    stroke-width="2"
+                  />
+                  <circle
+                    cx="8"
+                    cy="15"
+                    r="6"
+                    fill="#ffffff"
+                    stroke="rgba(34,38,44,0.3)"
+                    stroke-width="1.4"
+                  />
+                  <circle
+                    cx="118"
+                    cy="33"
+                    r="5.5"
+                    fill="#25c6da"
+                  />
+                </svg>
+                <i
+                  v-else-if="card.kind === 'area'"
+                  class="la la-heart kpi-heart"
+                />
+              </div>
+
+              <div
+                v-if="card.kind === 'bars'"
+                class="kpi-bars"
+                role="img"
+                aria-label="最近 9 天每日新增评论迷你柱状图"
+              >
+                <i
+                  v-for="(bar, i) in commentBars"
+                  :key="i"
+                  :style="{ height: `${bar.h}%`, background: bar.color }"
+                />
+              </div>
+
+              <svg
+                v-else-if="card.kind === 'area'"
+                class="kpi-area"
+                viewBox="0 0 200 70"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="各资源累计点赞面积折线"
+              >
+                <defs>
+                  <linearGradient
+                    id="kpiAreaFill"
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop
+                      offset="0%"
+                      stop-color="#e88a68"
+                      stop-opacity="0.5"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#e88a68"
+                      stop-opacity="0"
+                    />
+                  </linearGradient>
+                </defs>
+                <path
+                  :d="likeAreaFill"
+                  fill="url(#kpiAreaFill)"
+                />
+                <path
+                  :d="likeAreaLine"
+                  fill="none"
+                  stroke="#d96f4e"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <circle
+                  v-for="(pt, i) in likeAreaDots"
+                  :key="i"
+                  :cx="pt.x"
+                  :cy="pt.y"
+                  r="2.6"
+                  fill="#ffffff"
+                  stroke="#d96f4e"
+                  stroke-width="1.4"
+                />
+              </svg>
+
+              <svg
+                v-else-if="card.kind === 'net'"
+                class="kpi-net"
+                viewBox="0 0 200 82"
+                preserveAspectRatio="xMidYMid meet"
+                aria-hidden="true"
+              >
+                <g
+                  stroke="rgba(34,38,44,0.3)"
+                  stroke-width="1.4"
+                  fill="none"
+                >
+                  <path d="M38 40L96 26 154 22" />
+                  <path d="M96 26L120 62" />
+                  <path d="M120 62L164 48" />
+                  <path d="M96 26L164 48" />
+                </g>
+                <circle
+                  cx="96"
+                  cy="26"
+                  r="4.5"
+                  fill="#ffffff"
+                />
+                <circle
+                  cx="164"
+                  cy="48"
+                  r="6"
+                  fill="#ffffff"
+                />
+                <circle
+                  cx="164"
+                  cy="48"
+                  r="2.4"
+                  fill="#8a6fb8"
+                />
+                <circle
+                  cx="120"
+                  cy="62"
+                  r="9"
+                  fill="#7fc8a9"
+                />
+                <circle
+                  cx="38"
+                  cy="40"
+                  r="13"
+                  fill="#ffffff"
+                />
+                <circle
+                  cx="38"
+                  cy="36"
+                  r="4.6"
+                  fill="#8c7a63"
+                />
+                <path
+                  d="M28.6 48.4c1.6-5 5.2-7 9.4-7s7.8 2 9.4 7z"
+                  fill="#8c7a63"
+                />
+                <circle
+                  cx="158"
+                  cy="18"
+                  r="12"
+                  fill="#ffffff"
+                />
+                <circle
+                  cx="158"
+                  cy="14"
+                  r="4.2"
+                  fill="#7f6a52"
+                />
+                <path
+                  d="M149.4 25.6c1.5-4.6 4.8-6.4 8.6-6.4s7.1 1.8 8.6 6.4z"
+                  fill="#7f6a52"
+                />
+              </svg>
+
+              <div
+                v-else-if="card.kind === 'slider'"
+                class="kpi-slider"
+                role="img"
+                :aria-label="`平均情感分 ${card.display}，区间 -1 到 1`"
+              >
+                <div class="kpi-slider-scale">
+                  <span>负面 -1</span>
+                  <span>中性 0</span>
+                  <span>正面 +1</span>
+                </div>
+                <div class="kpi-track">
+                  <i
+                    class="kpi-fill"
+                    :style="{ width: `${sentimentPercent}%` }"
+                  />
+                  <i
+                    class="kpi-knob"
+                    :style="{ left: `${sentimentPercent}%` }"
+                  />
+                </div>
+              </div>
+
+              <div class="kpi-sub">
+                <h6 class="stat-sub">{{ card.sub }}</h6>
                 <p class="text-muted mb-0">
                   <small>{{ card.subLabel }}</small>
                 </p>
@@ -210,14 +402,55 @@ const displayedRows = computed(() =>
 )
 
 const statCards = computed(() => [
-  { title: '采集总量', value: summary.value.total_resources, sub: `${summary.value.fresh_resources} 个资源新鲜`, subLabel: 'TTL < 24h', icon: 'la-music text-success' },
-  { title: '评论总量', value: summary.value.total_comments, sub: `${summary.value.stale_resources} 个资源待重采`, subLabel: 'TTL 过期', icon: 'la-comment text-success' },
-  { title: '点赞总量', value: summary.value.total_likes.toLocaleString(), sub: '跨歌单/歌曲累计', subLabel: 'comment 表', icon: 'la-heart text-danger' },
-  { title: '收录用户', value: summary.value.total_users, sub: '昵称脱敏入库', subLabel: 'user 表', icon: 'la-users text-info' },
+  // 1227 完整版四卡：kind 决定卡内可视化（bars 迷你柱 / area 面积折线 / net 头像网络 / slider 区间滑杆）
+  // 指标均来自仓库版 /api/overview 的 summary；原「采集总量」由「平均情感分」替代（summary.avg_sentiment）
+  { title: '评论总量', display: String(summary.value.total_comments), kind: 'bars', sub: `${summary.value.fresh_resources} 个资源新鲜`, subLabel: 'TTL < 24h' },
+  { title: '点赞总量', display: summary.value.total_likes.toLocaleString(), kind: 'area', sub: `${summary.value.stale_resources} 个资源待重采`, subLabel: 'TTL 过期' },
+  { title: '收录用户', display: String(summary.value.total_users), kind: 'net', sub: '昵称脱敏入库', subLabel: 'user 表' },
+  { title: '平均情感分', display: Number(summary.value.avg_sentiment ?? 0).toFixed(2), kind: 'slider', sub: '词典 + 规则打标', subLabel: '[-1, 1]' },
 ])
 
+/** 卡一迷你柱：聚合已拉取的趋势数据，最近 9 天每日新增评论（全部资源合计） */
+const commentBars = computed(() => {
+  const series = Object.values(trendMap.value).map((t) => t.comments ?? [])
+  const len = Math.max(...series.map((a) => a.length), 0)
+  const daily = Array.from({ length: len }, (_, i) => series.reduce((sum, a) => sum + (a[i] ?? 0), 0))
+  const values = daily.slice(-9)
+  if (!values.length) return []
+  const max = Math.max(...values, 1)
+  const avg = values.reduce((sum, v) => sum + v, 0) / values.length
+  return values.map((v) => ({
+    h: Math.max(14, Math.round((v / max) * 100)),
+    color: v === max ? '#1593ad' : (v >= avg ? '#25c6da' : 'rgba(90, 140, 160, 0.35)'),
+  }))
+})
+
+/** 卡二面积折线：各资源点赞量升序累加（与 1227 版同口径，数据来自 rows） */
+const likeAreaPoints = computed(() => {
+  const sorted = [...rows.value].map((r) => r.liked_total || 0).sort((a, b) => a - b)
+  const cum: number[] = [0]
+  sorted.forEach((v) => cum.push(cum[cum.length - 1] + v))
+  const total = cum[cum.length - 1] || 1
+  const stepX = 200 / Math.max(cum.length - 1, 1)
+  return cum.map((v, i) => ({
+    x: +(i * stepX).toFixed(1),
+    y: +(62 - (v / total) * 54).toFixed(1),
+  }))
+})
+const likeAreaLine = computed(() => likeAreaPoints.value.map((pt, i) => `${i ? 'L' : 'M'}${pt.x} ${pt.y}`).join(' '))
+const likeAreaFill = computed(() => `${likeAreaLine.value} L200 70 L0 70 Z`)
+const likeAreaDots = computed(() => likeAreaPoints.value.filter((_, i) => i > 0))
+
+/** 卡四滑杆：情感分 [-1,1] 映射到 0~100% */
+const sentimentPercent = computed(() => {
+  const v = Number(summary.value.avg_sentiment ?? 0)
+  return Math.min(100, Math.max(0, ((v + 1) / 2) * 100)).toFixed(1)
+})
+
 // 歌单/歌曲归属配色：按 thread_id 稳定取色（与回复树页一致）
-const THREAD_COLORS = ['#3979f6', '#9d5ce6', '#e05a6d', '#2ea47a', '#da9734', '#3fb3e0', '#e38bb1']
+// 资源配色与 1227 环图同源的暖色系，替代模板蓝紫绿彩虹色
+// 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
 function threadColor(tid: string): string {
   let h = 0
   for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
@@ -227,7 +460,7 @@ function threadColor(tid: string): string {
 // 热度趋势跟随顶部全局资源筛选：选中几个资源就画几条折线，未选则显示全部
 // 粒度：天（stats_daily 物化）/ 小时（comment 表按小时聚合，最近 48h）
 const granularity = ref<'day' | 'hour'>('day')
-const trendMap = ref<Record<string, { dates: string[]; heat: number[] }>>({})
+const trendMap = ref<Record<string, { dates: string[]; heat: number[]; comments: number[] }>>({})
 const trendResources = computed(() =>
   filterSelected.value.length ? filterSelected.value : rows.value.map((r) => r.thread_id),
 )
@@ -235,9 +468,9 @@ const trendResources = computed(() =>
 async function fetchTrends() {
   const ids = trendResources.value
   const results = await Promise.all(ids.map((id) => musicApi.trend(id, 30, granularity.value)))
-  const map: Record<string, { dates: string[]; heat: number[] }> = {}
+  const map: Record<string, { dates: string[]; heat: number[]; comments: number[] }> = {}
   ids.forEach((id, i) => {
-    map[id] = { dates: results[i].dates, heat: results[i].heat }
+    map[id] = { dates: results[i].dates, heat: results[i].heat, comments: results[i].comments ?? [] }
   })
   trendMap.value = map
 }
@@ -246,22 +479,22 @@ const trendOption = computed(() => {
   const ids = Object.keys(trendMap.value)
   const dates = ids.length ? trendMap.value[ids[0]].dates : []
   return {
-    tooltip: { trigger: 'axis' },
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
     // 图例与坐标轴文字白色，适配深色玻璃卡片
-    legend: { type: 'scroll', top: 0, textStyle: { color: '#f2f4f8' } },
+    legend: { type: 'scroll', top: 0, textStyle: { color: '#2a2e35' } },
     grid: { left: 48, right: 56, top: 48, bottom: 32 },
     xAxis: {
       type: 'category',
       data: dates,
-      axisLabel: { color: '#f2f4f8' },
+      axisLabel: { color: '#2a2e35' },
     },
     yAxis: [
       {
         type: 'value',
         name: '热度指数',
-        axisLabel: { color: '#f2f4f8' },
-        nameTextStyle: { color: '#f2f4f8' },
-        splitLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } },
+        axisLabel: { color: '#2a2e35' },
+        nameTextStyle: { color: '#2a2e35' },
+        splitLine: { lineStyle: { color: 'rgba(120,90,70,0.16)' } },
       },
     ],
     series: ids.map((id) => ({
@@ -276,19 +509,19 @@ const trendOption = computed(() => {
 })
 
 const donutOption = computed(() => ({
-  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
   // 图例 ≤8 个直接平铺全显示，超过 8 个才启用翻页式图例；文字白色适配深色玻璃卡
   legend: {
     bottom: 0,
     type: displayedRows.value.length > 8 ? 'scroll' : 'plain',
-    textStyle: { color: '#f2f4f8' },
+    textStyle: { color: '#2a2e35' },
   },
   series: [{
     type: 'pie',
     radius: ['40%', '62%'],
     center: ['50%', '42%'],
     label: { show: false },
-    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total })),
+    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total, itemStyle: { color: threadColor(r.thread_id), borderColor: 'rgba(255,255,255,0.65)', borderWidth: 2 } })),
   }],
 }))
 
@@ -356,3 +589,54 @@ watch(filterSelected, fetchTrends)
 watch(granularity, fetchTrends)
 </script>
 
+<style scoped>
+/* 1227 完整版四张 KPI 卡：迷你柱 / 面积折线 / 头像网络 / 区间滑杆 */
+.kpi-card { min-height: 300px; }
+.kpi-card :deep(.widget) { min-height: 300px; display: flex; flex-direction: column; }
+.kpi-card :deep(.widget-body) { flex: 1 1 auto; display: flex; flex-direction: column; padding-top: 6px; padding-bottom: 6px; }
+.kpi-inner { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.dashboard-page .kpi-card :deep(.widget-body) h2.stat-value {
+  font-size: clamp(2.3rem, 2.5vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(178deg, #4ed6e4 0%, #25c6da 44%, #1593ad 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(21, 147, 173, 0.3));
+  min-width: 0;
+  white-space: nowrap;
+}
+.kpi-spark { flex: 0 0 auto; width: 76px; height: 28px; margin-top: 6px; }
+.kpi-heart { flex: 0 0 auto; margin-top: 10px; font-size: 1.55rem; line-height: 1; color: #e05a6d; text-shadow: 0 2px 10px rgba(224, 90, 109, 0.35); }
+.kpi-bars { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 5px; min-height: 70px; padding: 4px 2px 3px; border-bottom: 1px solid rgba(120, 90, 70, 0.25); }
+.kpi-bars i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; transition: height 0.35s ease; }
+.kpi-area { flex: 1 1 auto; width: 100%; min-height: 70px; }
+.kpi-net { flex: 1 1 auto; width: 100%; min-height: 74px; }
+.kpi-slider { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-height: 70px; }
+.kpi-slider-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: rgba(44, 37, 30, 0.66); }
+.kpi-track { position: relative; height: 10px; border-radius: 999px; background: rgba(152, 141, 130, 0.32); }
+.kpi-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #25c6da, #1f9d8f); }
+.kpi-knob { position: absolute; top: 50%; width: 18px; height: 18px; margin-left: -9px; transform: translateY(-50%); border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.05); }
+.kpi-sub { margin-top: auto; }
+.kpi-card .stat-sub { font-size: 1rem; }
+/* 第四卡亮面白卡（1227 设计稿）：文字数字走深色；透明度拉低时由 _glass 的 --glass-alpha 统一接管卡面 */
+.kpi-card--slider :deep(.widget) {
+  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(242,240,238,0.95)) !important;
+  border-color: rgba(255,255,255,0.95) !important;
+}
+.kpi-card--slider :deep(.widget) .title,
+.kpi-card--slider :deep(.widget) .title * { color: #17171b !important; text-shadow: none !important; }
+.dashboard-page .kpi-card--slider :deep(.widget-body) h2.stat-value { background: none; -webkit-text-fill-color: #1f9d8f; color: #1f9d8f; filter: none; }
+.kpi-card--slider :deep(.widget) .stat-sub { color: #2a2a30 !important; }
+.kpi-card--slider :deep(.widget) .text-muted,
+.kpi-card--slider :deep(.widget) .text-muted small { color: rgba(48,44,42,0.7) !important; }
+/* 四卡数字各有色调（蓝/桃/紫/青），红色只保留爱心小点缀 */
+.dashboard-page .kpi-card--area :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #f4b183 0%, #e88a68 48%, #d96f4e 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(217, 111, 78, 0.3)); }
+.dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #cdb2e8 0%, #b08fc4 48%, #8a6fb8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
+@media (prefers-reduced-motion: reduce) { .kpi-bars i { transition: none; } }
+</style>

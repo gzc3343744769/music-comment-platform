@@ -779,7 +779,7 @@ onMounted(async () => {
 .log-row td {
   padding: 0.5rem 0.75rem;
   // 与玻璃卡片同源：底色随「玻璃拟态透明度」滑块缩放 + 磨砂（0 = 全透压壁纸）
-  background: color-mix(in srgb, var(--input-bg, #3c4a8f)
+  background: color-mix(in srgb, var(--input-bg, #3a382f)
       calc(var(--glass-alpha, 0.55) * 100%), transparent) !important;
   -webkit-backdrop-filter: blur(calc(var(--glass-alpha, 0.55) * 26px)) saturate(150%);
   backdrop-filter: blur(calc(var(--glass-alpha, 0.55) * 26px)) saturate(150%);
@@ -843,9 +843,12 @@ onMounted(async () => {
   flex-direction: column;
   gap: 6px;
   padding: 10px;
-  background: #3979f6;
+  background: rgba(58, 44, 36, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  border: 1px solid rgba(255, 217, 198, 0.35);
   border-radius: 10px;
-  box-shadow: 0 6px 18px rgba(20, 40, 90, 0.35);
+  box-shadow: 0 6px 18px rgba(58, 32, 20, 0.35);
 
   .dock-title {
     color: #fff;

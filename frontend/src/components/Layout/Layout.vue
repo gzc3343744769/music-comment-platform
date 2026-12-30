@@ -108,6 +108,13 @@ onMounted(() => {
   >
     <Helper />
     <Header />
+    <!-- 移动端抽屉遮罩（借鉴映序 veil）：点遮罩收起侧栏，桌面端不显示 -->
+    <div
+      v-if="layoutStore.sidebarVisible && !layoutStore.sidebarStatic"
+      class="sidebar-veil"
+      aria-hidden="true"
+      @click="layoutStore.toggleSidebar()"
+    />
     <Sidebar v-if="layoutStore.sidebarVisible" />
     <div
       v-if="layoutStore.sidebarVisible"

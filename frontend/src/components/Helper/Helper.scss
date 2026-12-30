@@ -46,8 +46,9 @@
   .theme-helper-spinner {
     z-index: 200;
     border-radius: 50% 0 0 50%;
-    padding: $spacer * 0.8 $spacer / 2 $spacer * 0.8 $spacer;
-    font-size: $font-size-lg * 1.4;
+    // 双齿轮收小一号（此前偏大抢眼），仍保留旋转动画
+    padding: $spacer * 0.55 $spacer * 0.4 $spacer * 0.55 $spacer * 0.75;
+    font-size: $font-size-lg;
     line-height: initial;
     box-shadow: $widget-shadow-designated;
   }

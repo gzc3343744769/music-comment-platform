@@ -51,7 +51,7 @@ const fullIconName = computed(() => `fi ${props.iconName}`)
 const hasSvgIcon = computed(() => !!props.iconSvg)
 
 // 分组高亮：当前路由属于该分组时，给分组标题加激活样式（不影响展开状态）
-const isChildActive = computed(() => String(props.activeItem || '').includes(props.index))
+const isChildActive = computed(() => (props.childrenLinks ?? []).some((c) => c.link === String(props.activeItem || '')))
 
 function togglePanelCollapse(link: string) {
   layoutStore.changeSidebarActive(link as unknown as number)

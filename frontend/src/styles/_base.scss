@@ -1,5 +1,77 @@
 .page-title {
-  margin: 0 0 calc(1rem + 6px);
+  margin: 0 0 calc(1.45rem + 2px);
+  letter-spacing: 0.2px;
+  line-height: 1.34;
+
+  small {
+    display: inline-block;
+    margin-left: 0.6rem;
+    font-size: 0.64em;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: $text-muted;
+    vertical-align: 0.1em;
+  }
+}
+
+/* --------- 全局质感：滚动条 / 选中态 / 焦点环（完整版） --------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(237, 235, 227, 0.16);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+
+  &:hover {
+    background: rgba(237, 235, 227, 0.26);
+    background-clip: content-box;
+  }
+}
+
+::selection {
+  color: #fff;
+  background: rgba(161, 68, 39, 0.55);
+}
+
+*:focus-visible {
+  outline: 2px solid rgba(232, 138, 104, 0.55);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* 箭头图标微位移 */
+.la-arrow-right {
+  display: inline-block;
+  transition: transform 0.18s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+a:hover > .la-arrow-right,
+button:hover > .la-arrow-right,
+.btn:hover > .la-arrow-right {
+  transform: translateX(3px);
 }
 
 .page-top-line {

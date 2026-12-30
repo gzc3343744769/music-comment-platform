@@ -9,7 +9,8 @@ export interface Wallpaper {
 }
 
 /**
- * 壁纸清单：顺序即选图面板顺序，默认第一张。
+ * 壁纸清单：顺序即选图面板顺序；默认主题为照片壁纸「山水·暮色·栈桥」
+ * （对齐完整版的照片壁纸桌面，卡通壁纸上白字标题不可读）。
  */
 export const WALLPAPERS: Wallpaper[] = [
   { id: 'rain-cloud', name: '下雨·云层（卡通）', url: '/wallpapers/rain-cloud.jpg' },
@@ -20,18 +21,24 @@ export const WALLPAPERS: Wallpaper[] = [
   { id: 'lake-dusk', name: '山水·暮色·栈桥', url: '/wallpapers/lake-dusk.jpg' },
 ]
 
-const WALLPAPER_KEY = 'mc-appearance-wallpaper'
-const GLASS_ALPHA_KEY = 'mc-appearance-glass-alpha'
+/* v2：默认改高清照片壁纸 + 卡片透明度 65%（既透出高清背景又看清文字），让新默认对已有浏览器生效一次 */
+const WALLPAPER_KEY = 'mc-appearance-wallpaper-v2'
+const GLASS_ALPHA_KEY = 'mc-appearance-glass-alpha-v2'
 const TEXT_COLOR_KEY = 'mc-appearance-text-color'
 
-export const wallpaperId = ref<string>(WALLPAPERS[0].id)
-/** 玻璃拟态透明度：0 = 面板近乎不透明，1 = 全透（只剩磨砂） */
-export const glassAlpha = ref<number>(0.55)
+const DEFAULT_WALLPAPER_ID = 'lake-dusk'
+
+export const wallpaperId = ref<string>(DEFAULT_WALLPAPER_ID)
+/** 玻璃面板浓度：0 = 卡片完全透明（文字直接压壁纸），1 = 完整版原浓度（默认） */
+/** 默认 65%：高清壁纸能透过卡片看清，卡内文字仍保持深墨可读；滑块可调 0~100% */
+export const glassAlpha = ref<number>(0.65)
 /** 全站字体颜色：壁纸偏亮时选深色字，避免白字融进背景 */
 export const textColor = ref<string>('#f2f4f8')
 
 function currentWallpaper(): Wallpaper {
-  return WALLPAPERS.find((w) => w.id === wallpaperId.value) ?? WALLPAPERS[0]
+  return WALLPAPERS.find((w) => w.id === wallpaperId.value)
+    ?? WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID)
+    ?? WALLPAPERS[0]
 }
 
 /**
@@ -82,9 +89,10 @@ export function initAppearance() {
     if (savedWallpaper && WALLPAPERS.some((w) => w.id === savedWallpaper)) {
       wallpaperId.value = savedWallpaper
     }
-    const savedAlpha = Number(localStorage.getItem(GLASS_ALPHA_KEY))
-    if (Number.isFinite(savedAlpha) && savedAlpha > 0) {
-      glassAlpha.value = Math.min(1, savedAlpha)
+    const savedAlphaRaw = localStorage.getItem(GLASS_ALPHA_KEY)
+    const savedAlpha = Number(savedAlphaRaw)
+    if (savedAlphaRaw !== null && Number.isFinite(savedAlpha)) {
+      glassAlpha.value = Math.min(1, Math.max(0, savedAlpha))
     }
     const savedText = localStorage.getItem(TEXT_COLOR_KEY)
     if (savedText && /^#[0-9a-fA-F]{6}$/.test(savedText)) {

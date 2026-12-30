@@ -54,7 +54,13 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     <div
       id="v-step-3"
       class="theme-helper-toggler"
+      role="button"
+      tabindex="0"
+      aria-label="打开或关闭主题设置"
+      :aria-expanded="helperOpened"
       @click="toggleHelper(!helperOpened)"
+      @keydown.enter.prevent="toggleHelper(!helperOpened)"
+      @keydown.space.prevent="toggleHelper(!helperOpened)"
     >
       <div class="theme-helper-spinner bg-primary text-white">
         <i class="la la-cog" />
@@ -87,8 +93,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
               class="wallpaper-box"
               :class="{ active: wall.id === wallpaperId }"
               :title="wall.name"
+              role="button"
+              tabindex="0"
+              :aria-label="`壁纸：${wall.name}`"
+              :aria-pressed="wall.id === wallpaperId"
               :style="{ backgroundImage: `url('${wall.url}')` }"
               @click="setWallpaper(wall.id)"
+              @keydown.enter.prevent="setWallpaper(wall.id)"
+              @keydown.space.prevent="setWallpaper(wall.id)"
             />
           </ul>
           <small class="wallpaper-name text-muted">
@@ -106,8 +118,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
               class="font-color-box"
               :class="{ active: preset.value.toLowerCase() === textColor.toLowerCase() }"
               :title="preset.name"
+              role="button"
+              tabindex="0"
+              :aria-label="`字体颜色：${preset.name}`"
+              :aria-pressed="preset.value.toLowerCase() === textColor.toLowerCase()"
               :style="{ backgroundColor: preset.value }"
               @click="setTextColor(preset.value)"
+              @keydown.enter.prevent="setTextColor(preset.value)"
+              @keydown.space.prevent="setTextColor(preset.value)"
             />
             <li class="font-color-custom">
               <input
@@ -130,6 +148,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
             <input
               class="glass-alpha-slider"
               type="range"
+              aria-label="玻璃拟态透明度"
               min="0"
               max="1"
               step="0.05"

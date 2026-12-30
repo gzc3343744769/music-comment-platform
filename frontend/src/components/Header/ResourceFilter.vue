@@ -61,7 +61,7 @@ onMounted(() => {
         class="mb-1"
         @update:model-value="store.toggle(opt.value)"
       >
-        <i class="fa-solid fa-music me-2 text-success" />{{ opt.label }}
+        <i class="fa-solid fa-music me-2" style="color: #d96f4e" />{{ opt.label }}
       </BFormCheckbox>
     </BDropdownForm>
 

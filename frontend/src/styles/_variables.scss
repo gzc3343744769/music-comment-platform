@@ -16,7 +16,7 @@ $sidebar-width-open: 230px;
 /*
  * Fonts
  * ======================================================================== */
-$font-size-initial:       14px; // reset default browser value from 16px to 14px
+$font-size-initial:       15px; // 13→15：整体字号抬一档，避免小字在 2K 屏上发虚
 $font-size-base:          1rem !default;
 $font-size-lg:            1.25rem !default;
 $font-size-sm:            0.875rem !default;
@@ -24,46 +24,47 @@ $font-size-larger:        1.1rem;
 $font-size-mini:          0.9rem;
 $font-size-index:         0.7rem;
 
-// 系统字体栈：中文优先 PingFang/微软雅黑，避免外链字体阻塞与国内网络不可达
-$font-family-base: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+// WorkBuddy 同款字体栈：正文系统黑体，标题走衬线，跟本机 WorkBuddy 看板保持一致
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+$headings-font-family: ui-serif, Georgia, 'Source Han Serif SC', 'Noto Serif SC', 'Songti SC', serif;
 
-// Color system
+// Color system —— 暖色炭黑调色板（对齐 WorkBuddy --bg/--panel/--accent 体系）
 //
 
-$white:    #fff !default;
-$gray-100: #f8f9fa !default;
-$gray-200: #e9ecef !default;
-$gray-300: #595D78 !default;
-$gray-400: #c1ccd3 !default;
-$gray-500: #a3aeb7 !default;
-$gray-600: #798892 !default;
-$gray-700: #636c72 !default;
-$gray-800: #3c484f !default;
-$gray-900: #29323a !default;
+$white:    #edebe3 !default;
+$gray-100: #f2f0e8 !default;
+$gray-200: #e4e0d6 !default;
+$gray-300: #4f4b42 !default;
+$gray-400: #6b665c !default;
+$gray-500: #8b867b !default;
+$gray-600: #a5a29a !default;
+$gray-700: #bdb9ae !default;
+$gray-800: #d8d4c9 !default;
+$gray-900: #edebe3 !default;
 $black:    #000 !default;
 $gray-light: $gray-100 !default;
 
-$lime:       #8cbf26 !default;
-$red:        #c93c3c !default;
-$red-dark:   #d04f4f !default;
-$blue:       #3979f6 !default;
-$green:      #47822B !default;
-$orange:     #da9734 !default;
-$pink:       #e671b8 !default;
-$purple:     #a700ae !default;
-$brown:      #a05000 !default;
-$teal:       #6291e3 !default;
-$subtle-blue:#474D84 !default;
-$gray:       #595D78 !default;
-$inverse:    #30314E !default;
-$violet_deep:#1B1E3C !default;
-$icon-blue:  #3979F6 !default;
-$main-gray:  #C1C3CF !default;
-$header-gray: #51536C !default;
-$dark:     #040620 !default;
-$violet:   #333867 !default;
-$default:  #474D84 !default;
-$secondary: #f4f4f5 !default;
+$lime:       #a9c48f !default;
+$red:        #d97b72 !default;
+$red-dark:   #e08d84 !default;
+$blue:       #e88a68 !default;
+$green:      #8fae78 !default;
+$orange:     #d9b25f !default;
+$pink:       #d59ab0 !default;
+$purple:     #bfa3cc !default;
+$brown:      #b07a4e !default;
+$teal:       #a98f6e !default;
+$subtle-blue:#33312a !default;
+$gray:       #4f4b42 !default;
+$inverse:    #2d2c25 !default;
+$violet_deep:#1a1916 !default;
+$icon-blue:  #e88a68 !default;
+$main-gray:  #a5a29a !default;
+$header-gray: #c9c5ba !default;
+$dark:     #16140f !default;
+$violet:   #1f1e1b !default;
+$default:  #2d2c25 !default;
+$secondary: #cfcbbf !default;
 
 $theme-colors: (
   "primary": $blue,
@@ -87,41 +88,41 @@ $theme-colors: (
 
 $link-color: $blue;
 
-$header-color: rgba(#F4F4F5, .9) !default;
-$text-color: rgba(#F4F4F5, .6) !default;
+$header-color: #edebe3 !default;
+$text-color: #a5a29a !default;
 $body-color: $text-color;
-$border-color: $dark !default;
-$text-muted: rgba($text-color, .7) !default;
+$border-color: rgba(237, 235, 227, 0.12) !default;
+$text-muted: rgba($text-color, .8) !default;
 
 $font-weight-bold: 700 !default;
 $font-weight-semi-bold: 600 !default;
 $font-weight-normal: 400 !default;
 $font-weight-thin: 300 !default;
-$font-weight-base: $font-weight-thin !default;
+$font-weight-base: 400 !default;
 
-$addition-bg: rgba($dark, .24) !default;
+$addition-bg: rgba(237, 235, 227, .06) !default;
 
 $body-bg: $violet !default;
-$body-bg-gradient-start: $violet;
-$body-bg-gradient-end: #17193B;
+$body-bg-gradient-start: #26241e;
+$body-bg-gradient-end: #1a1916;
 $body-bg-light: tint-color($body-bg, 3%);
-$default-bg: linear-gradient(136.36deg, #333964 4.86%, #171A39 94.85%);
+$default-bg: linear-gradient(136.36deg, #26241e 4.86%, #1a1916 94.85%);
 
-$headings-font-weight: 300;
+$headings-font-weight: 600;
 
 
 //== Components
 //
 
-$grid-gutter-width: 40px;
+$grid-gutter-width: 28px;
 
-$content-padding: 2.85rem;
+$content-padding: 2.2rem;
 
 $nav-link-padding: 10px;
 
-$border-radius:          0.3rem !default;
-$border-radius-lg:       0.35rem !default;
-$border-radius-sm:       0.25rem !default;
+$border-radius:          0.5rem !default;
+$border-radius-lg:       0.625rem !default;
+$border-radius-sm:       0.35rem !default;
 
 //== Sidebar
 //
@@ -137,13 +138,14 @@ $sidebar-item-active-color: #fff !default;
 
 // Widgets
 // -------------------------
-$widget-bg: rgba(0,0,0,.24);
-$widget-title-color: #fff;
-$widget-shadow: 0 23px 20px -20px rgba(darken($body-bg, 25%),0.1), 0 0 15px rgba(darken($body-bg, 25%),0.06);
+$widget-bg: #2d2c25;
+$widget-border-color: rgba(237, 235, 227, 0.11);
+$widget-title-color: #edebe3;
+$widget-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .2);
 $widget-shadow-designated: -1px 0 8px rgba(0,0,0,.2);
-$widget-border-radius: 10px;
-$widget-padding-vertical: 1rem !default;
-$widget-padding-horizontal: 1.5rem !default;
+$widget-border-radius: 16px;
+$widget-padding-vertical: 1.5rem !default;
+$widget-padding-horizontal: 1.6rem !default;
 
 $text-transparent: opacify($widget-bg, .07);
 
@@ -152,7 +154,7 @@ $input-btn-line-height: 1.5;
 $input-btn-padding-y-sm: 0.4rem;
 $input-btn-padding-x-sm: 0.8rem;
 
-$toast-background-color: $body-bg;
+$toast-background-color: #2d2c25;
 $b-toast-background-opacity: 0.85 !default;
 
 //== Navbar
@@ -178,8 +180,10 @@ $dropdown-item-padding-y: 0.5rem;
 $dropdown-link-color: $text-color;
 $dropdown-border-radius: $widget-border-radius;
 $dropdown-divider-bg: $text-color;
-$dropdown-bg: rgba(0, 0, 0, .8);
-$dropdown-link-hover-bg: $text-color;
+$dropdown-bg: #2d2c25;
+$dropdown-border-color: #4f4b42;
+$dropdown-border-width: 1px;
+$dropdown-link-hover-bg: rgba(232, 138, 104, .14);
 
 //== Navs
 //
@@ -192,13 +196,16 @@ $nav-pills-link-active-bg: $widget-bg;
 
 //== Forms
 //
-$input-focus-border-color: #4d90fe !default; //webkit focus color
-$input-bg: $dark !default;
-$input-border-width: 0 !default;
-$input-group-addon-bg: $default !default;
+$input-focus-border-color: #e88a68 !default; // 暖色强调描边
+$input-bg: #38362f !default;
+$input-border-width: 1px !default;
+$input-border-color: #4f4b42 !default;
+$input-color: #edebe3 !default;
+$input-placeholder-color: #7c796f !default;
+$input-group-addon-bg: #38362f !default;
 
 //*  Popover  */
-$popover-bg: #ebeff1 !default;
+$popover-bg: #2d2c25 !default;
 $popover-arrow-outer-color: $popover-bg !default;
 $popover-arrow-color: $popover-bg !default;
 
@@ -220,6 +227,7 @@ $breadcrumb-divider-color:          $text-muted !default;
 $breadcrumb-active-color:           $text-color !default;
 
 // Progress bars
+$progress-bg: #3a382f !default;
 $progress-height: 0.65rem !default;
 $progress-box-shadow: none;
 
@@ -268,7 +276,8 @@ $card-border-width:         0;
 // == Modals
 
 //$modal-content-color: $gray-700;
-$modal-content-bg: darken($default, 20%) !default;
+$modal-content-bg: #2d2c25 !default;
+$modal-content-border-color: #4f4b42 !default;
 $close-color: $text-color !default;
 
 // == Code

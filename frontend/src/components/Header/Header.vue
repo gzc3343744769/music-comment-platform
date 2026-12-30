@@ -32,6 +32,8 @@ function switchSidebarMethod() {
       <BNavItem
         class="d-md-none"
         aria-label="打开或关闭导航菜单"
+        aria-controls="sidebar-collapse"
+        :aria-expanded="!sidebarClose"
         @click="switchSidebarMethod"
       >
         <i

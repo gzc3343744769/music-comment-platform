@@ -307,9 +307,16 @@ function renderMap() {
   const maxVal = Math.max(...rows.value.map((r) => r.comment_count), 1)
   polygonSeries.mapPolygons.template.setAll({
     tooltipText: '{name}: {value}',
-    stroke: am5.color('#040620'),
-    strokeOpacity: 0.6,
+    // 浅灰玻璃卡上：无数据省份半透明白底、浅色描边，不再用深色描边压卡面
+    fill: am5.color('rgba(255, 255, 255, 0.35)'),
+    stroke: am5.color('rgba(255, 255, 255, 0.75)'),
+    strokeOpacity: 0.9,
+    strokeWidth: 0.8,
     templateField: 'polygonSettings',
+  })
+  // 悬停高亮为主题桃色（借鉴映序行悬停点亮首列的反馈方式）
+  polygonSeries.mapPolygons.template.states.create('hover', {
+    fill: am5.color('#e88a68'),
   })
 
   // 数据绑定
@@ -327,11 +334,11 @@ function renderMap() {
 }
 
 function colorFor(v: number, max: number): string {
-  const t = v / max
-  // 蓝色系由浅到深
-  const r = Math.round(71 - t * 40)
-  const g = Math.round(126 + (1 - t) * 30)
-  const b = Math.round(246 - t * 10)
+  const t = Math.sqrt(v / max)
+  // 暖色色阶为核心：奶油 -> 桃橙 -> 陶土（深端收住不发红），与透明玻璃主题同源
+  const r = Math.round(248 - t * 72)
+  const g = Math.round(232 - t * 128)
+  const b = Math.round(214 - t * 140)
   return `rgb(${r},${g},${b})`
 }
 
@@ -516,7 +523,7 @@ GROUP BY thread_id, ip_location;`
 
 .province-detail {
   // 与玻璃卡片同源：底色随「玻璃拟态透明度」滑块缩放 + 磨砂（0 = 全透压壁纸）
-  background: color-mix(in srgb, var(--input-bg, #3c4a8f)
+  background: color-mix(in srgb, var(--input-bg, #3a382f)
       calc(var(--glass-alpha, 0.55) * 100%), transparent);
   -webkit-backdrop-filter: blur(calc(var(--glass-alpha, 0.55) * 26px)) saturate(150%);
   backdrop-filter: blur(calc(var(--glass-alpha, 0.55) * 26px)) saturate(150%);

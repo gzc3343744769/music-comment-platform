@@ -33,7 +33,8 @@ function updateRootCss(cssVar: string, value: string) {
 }
 
 export const useLayoutStore = defineStore('layout', () => {
-  const sidebarStatic = ref(false)
+  // 借鉴映序移动抽屉：小屏默认收起侧栏（抽屉式打开），桌面端不受影响
+  const sidebarStatic = ref(typeof window !== 'undefined' && window.innerWidth < 768)
   const sidebarPosition = ref<'left' | 'right'>('left')
   const sidebarVisible = ref(true)
   const navbarColorScheme = ref<NavbarColorScheme>(NavbarColorSchemes.LIGHT)

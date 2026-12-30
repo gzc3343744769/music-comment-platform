@@ -52,7 +52,7 @@
                 <span class="text-muted small">{{ row.content_preview }}</span>
               </td>
               <td>
-                <BBadge variant="info">{{ row.reply_total }}</BBadge>
+                <BBadge variant="warning">{{ row.reply_total }}</BBadge>
               </td>
             </tr>
           </tbody>
@@ -236,7 +236,8 @@ function doJump() {
 }
 
 // 歌单归属配色：按 thread_id 稳定取色，区分不同歌单/歌曲
-const THREAD_COLORS = ['#3979f6', '#9d5ce6', '#e05a6d', '#2ea47a', '#da9734', '#3fb3e0', '#e38bb1']
+// 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
 function threadColor(tid: string): string {
   let h = 0
   for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
@@ -254,7 +255,7 @@ const maxDepth = computed(() => maxDepthOf(tree.value))
 const nodeCount = computed(() => countNodes(tree.value))
 
 // 各层级节点配色：楼主蓝 / 一级回复绿 / 二级橙 / 三级紫 / 四级及以上红
-const DEPTH_COLORS = ['#3979f6', '#47822B', '#da9734', '#9d5ce6', '#e05a6d']
+const DEPTH_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#b08fc4', '#7fc8a9']
 
 function toEchartsNode(n: ReplyNode): Record<string, unknown> {
   return {
@@ -263,7 +264,7 @@ function toEchartsNode(n: ReplyNode): Record<string, unknown> {
     depth: n.depth,
     liked: n.liked_count,
     itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)] },
-    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#e8ecf8', lineHeight: 20, textBorderColor: 'transparent', textBorderWidth: 0 }, b: { fontSize: 10, color: '#9aa3b8', lineHeight: 16, textBorderColor: 'transparent', textBorderWidth: 0 } } },
+    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#23272f', lineHeight: 20, textBorderColor: 'transparent', textBorderWidth: 0 }, b: { fontSize: 10, color: '#565d68', lineHeight: 16, textBorderColor: 'transparent', textBorderWidth: 0 } } },
     children: n.children.map(toEchartsNode),
   }
 }
@@ -281,10 +282,10 @@ const treeOption = computed(() => ({
     enterable: true,               // 允许鼠标进入弹窗，滚轮可滚动长内容
     confine: true,
     backgroundColor: 'rgba(24, 28, 52, 0.96)',   // 适配页面深色主题
-    borderColor: '#3979f6',
+    borderColor: '#e88a68',
     borderWidth: 1,
     padding: [10, 14],
-    textStyle: { color: '#dfe3f2' },
+    textStyle: { color: '#2a2e35' },
     extraCssText: 'white-space: normal; word-break: break-word; box-shadow: 0 4px 16px rgba(0,0,0,.4);',
     // 排版：用户名置顶（层级色）→ 评论内容框（定宽、超限滚动、未超自适应）→ 点赞/层数置底
     formatter: (p: any) => {
@@ -313,8 +314,8 @@ const treeOption = computed(() => ({
     expandAndCollapse: true,
     initialTreeDepth: 3,
     lineStyle: { width: 1.5, curveness: 0.4, color: '#556' },
-    label: { position: 'top', distance: 10, color: '#e8ecf8', textBorderColor: 'transparent', textBorderWidth: 0 },
-    leaves: { label: { position: 'bottom', distance: 10, color: '#e8ecf8', textBorderColor: 'transparent', textBorderWidth: 0 } },
+    label: { position: 'top', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 },
+    leaves: { label: { position: 'bottom', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 } },
   }],
 }))
 

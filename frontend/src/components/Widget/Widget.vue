@@ -104,6 +104,29 @@ onMounted(() => {
     }
   }
 
+  // 进视口淡入（完整版滚动入场）：一次性，不重复触发
+  const el = widget.value
+  if (el) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.classList.add('reveal')
+    if (reduced || !('IntersectionObserver' in window)) {
+      el.classList.add('is-in')
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              el.classList.add('is-in')
+              io.disconnect()
+            }
+          })
+        },
+        { rootMargin: '0px 0px -6% 0px', threshold: 0.02 },
+      )
+      io.observe(el)
+    }
+  }
+
   if (props.customControls && customControlsRef.value) {
     const closeBtn = customControlsRef.value.querySelector('[control=close]')
     closeBtn?.addEventListener('click', closeWidget)

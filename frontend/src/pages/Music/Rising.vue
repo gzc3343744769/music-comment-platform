@@ -58,7 +58,7 @@
               <td>
                 <span
                   class="fw-semi-bold"
-                  :class="idx < 3 ? 'text-warning' : 'text-muted'"
+                  :class="idx < 3 ? 'rank-top' : 'text-muted'"
                 >{{ idx + 1 }}</span>
               </td>
               <td class="text-nowrap">
@@ -69,7 +69,7 @@
               </td>
               <td class="text-nowrap">
                 <span class="text-muted">{{ row.prev_liked }}</span>
-                <i class="la la-arrow-right mx-1 text-success rotate-315" />
+                <i class="la la-arrow-right mx-1 rotate-315" style="color: #d96f4e" />
                 <span class="fw-semi-bold">{{ row.cur_liked }}</span>
                 <BBadge
                   variant="success"
@@ -181,7 +181,8 @@ function threadName(threadId: string): string {
 }
 
 // 歌单/歌曲归属配色：按 thread_id 稳定取色，区分不同资源（与回复树页一致）
-const THREAD_COLORS = ['#3979f6', '#9d5ce6', '#e05a6d', '#2ea47a', '#da9734', '#3fb3e0', '#e38bb1']
+// 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
 function threadColor(tid: string): string {
   let h = 0
   for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
@@ -215,28 +216,28 @@ watch(filterSelected, () => {
 })
 
 const barOption = computed(() => ({
-  tooltip: { trigger: 'axis' },
+  tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
   grid: { left: 130, right: 32, top: 16, bottom: 32 },
   xAxis: {
     type: 'value',
     name: '点赞/小时',
-    axisLabel: { color: '#f2f4f8' },
-    nameTextStyle: { color: '#f2f4f8' },
-    splitLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } },
+    axisLabel: { color: '#2a2e35' },
+    nameTextStyle: { color: '#2a2e35' },
+    splitLine: { lineStyle: { color: 'rgba(120,90,70,0.16)' } },
   },
   yAxis: {
     type: 'category',
     inverse: true,
     data: rows.value.map((r) => r.user_nickname),
     // 用户名（纵轴类目标签）白色，适配深色玻璃卡
-    axisLabel: { color: '#f2f4f8' },
+    axisLabel: { color: '#2a2e35' },
   },
   series: [{
     type: 'bar',
     data: rows.value.map((r) => r.likes_per_hour),
-    itemStyle: { color: '#47822B' },
+    itemStyle: { color: { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: '#f4b183' }, { offset: 1, color: '#d96f4e' }] }, borderRadius: [0, 7, 7, 0] },
     barWidth: 14,
-    label: { show: true, position: 'right' },
+    label: { show: true, position: 'right', color: '#a34a24', fontWeight: 600 },
   }],
 }))
 
@@ -312,4 +313,7 @@ WHERE p.is_current = 1
     border-radius: 3px;
   }
 }
+</style>
+<style scoped>
+.rank-top { color: #c2512f; }
 </style>
