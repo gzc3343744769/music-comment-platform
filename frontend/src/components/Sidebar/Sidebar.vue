@@ -110,18 +110,18 @@ watch(() => route.fullPath, () => {
           class="consoleEntry"
           :class="{ 'is-open': sqlConsoleOpen }"
           :aria-expanded="sqlConsoleOpen"
-          aria-label="打开或关闭 SQL 运行日志"
+          aria-label="打开或关闭 SQL 日志"
           @click="toggleSqlConsole"
         >
           <span class="entryIcon"><i class="la la-terminal" /></span>
           <span class="entryText">
-            <span class="entryTitle">SQL 运行日志</span>
+            <span class="entryTitle">SQL 日志</span>
             <span class="entrySub">
               <i
                 class="entryDot"
                 :class="connected ? 'is-live' : 'is-idle'"
               />
-              {{ connected ? '实时监听' : '等待连接' }} · 已执行 {{ liveTotal }} 条
+              {{ connected ? '实时监听' : '等待连接' }} · {{ liveTotal }} 条
             </span>
           </span>
           <i :class="sqlConsoleOpen ? 'la la-angle-down' : 'la la-angle-up'" />

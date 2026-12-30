@@ -342,12 +342,18 @@
                   <td>{{ row.comment_count }}</td>
                   <td>{{ row.liked_total.toLocaleString() }}</td>
                   <td style="min-width: 120px">
-                    <BProgress
-                      style="height: 6px"
-                      :variant="row.pos_ratio >= 0.6 ? 'success' : row.pos_ratio >= 0.4 ? 'warning' : 'danger'"
-                      :value="Math.round(row.pos_ratio * 100)"
-                      :max="100"
-                    />
+                    <div
+                      class="pos-bar"
+                      role="progressbar"
+                      :aria-valuenow="Math.round(row.pos_ratio * 100)"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    >
+                      <div
+                        class="pos-bar-fill"
+                        :style="{ width: Math.round(row.pos_ratio * 100) + '%', background: posGradient(row.pos_ratio) }"
+                      />
+                    </div>
                     <small class="text-muted">{{ (row.pos_ratio * 100).toFixed(1) }}%</small>
                   </td>
                   <td>
@@ -450,11 +456,18 @@ const sentimentPercent = computed(() => {
 // 歌单/歌曲归属配色：按 thread_id 稳定取色（与回复树页一致）
 // 资源配色与 1227 环图同源的暖色系，替代模板蓝紫绿彩虹色
 // 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
-const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
-function threadColor(tid: string): string {
-  let h = 0
-  for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
-  return THREAD_COLORS[h % THREAD_COLORS.length]
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#4fb286', '#9b8fd4', '#d98cb0', '#5b8dd9', '#c2512f']
+// 正面占比条：按数值在玫红→琥珀→薄荷之间渐变，不再三档平色
+function posGradient(ratio: number): string {
+  if (ratio >= 0.6) return 'linear-gradient(90deg, #7fc8a9, #1f9d8f)'
+  if (ratio >= 0.4) return 'linear-gradient(90deg, #f2c879, #e8a94e)'
+  return 'linear-gradient(90deg, #eda0a8, #d95f6e)'
+}
+
+// 按资源在榜单中的顺序取色：同页不同资源必不同色（哈希取色曾让两个资源撞成同款薄荷绿）
+function resourceColor(tid: string): string {
+  const idx = rows.value.findIndex((r) => r.thread_id === tid)
+  return THREAD_COLORS[(idx >= 0 ? idx : 0) % THREAD_COLORS.length]
 }
 
 // 热度趋势跟随顶部全局资源筛选：选中几个资源就画几条折线，未选则显示全部
@@ -502,8 +515,11 @@ const trendOption = computed(() => {
       type: 'line',
       smooth: true,
       data: trendMap.value[id].heat,
-      itemStyle: { color: threadColor(id) },
-      lineStyle: { width: 2 },
+      itemStyle: { color: resourceColor(id), borderColor: '#fff', borderWidth: 1 },
+      lineStyle: { width: 2.6, shadowColor: resourceColor(id), shadowBlur: 6, shadowOffsetY: 2 },
+      areaStyle: { color: resourceColor(id), opacity: 0.07 },
+      symbol: 'circle',
+      symbolSize: 5,
     })),
   }
 })
@@ -521,7 +537,8 @@ const donutOption = computed(() => ({
     radius: ['40%', '62%'],
     center: ['50%', '42%'],
     label: { show: false },
-    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total, itemStyle: { color: threadColor(r.thread_id), borderColor: 'rgba(255,255,255,0.65)', borderWidth: 2 } })),
+    emphasis: { scaleSize: 6, itemStyle: { shadowBlur: 16, shadowColor: 'rgba(120,70,40,0.35)' } },
+    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total, itemStyle: { color: resourceColor(r.thread_id), borderColor: 'rgba(255,255,255,0.8)', borderWidth: 2.5, borderRadius: 6 } })),
   }],
 }))
 
@@ -639,4 +656,6 @@ watch(granularity, fetchTrends)
 .dashboard-page .kpi-card--area :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #f4b183 0%, #e88a68 48%, #d96f4e 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(217, 111, 78, 0.3)); }
 .dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #cdb2e8 0%, #b08fc4 48%, #8a6fb8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
 @media (prefers-reduced-motion: reduce) { .kpi-bars i { transition: none; } }
+.pos-bar { height: 6px; border-radius: 999px; background: rgba(120,90,70,0.16); box-shadow: inset 0 1px 2px rgba(90,60,40,0.14); overflow: hidden; }
+.pos-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
 </style>

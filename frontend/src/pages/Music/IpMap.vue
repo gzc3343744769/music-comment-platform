@@ -39,18 +39,29 @@
               </thead>
               <tbody>
                 <tr
-                  v-for="row in topList"
+                  v-for="(row, i) in topList"
                   :key="row.ip_location"
                 >
-                  <td class="fw-semi-bold">{{ row.ip_location }}</td>
+                  <td class="fw-semi-bold">
+                    <span
+                      class="rank-chip"
+                      :style="{ backgroundColor: rankColorLight(i, topList.length, 0.72), color: rankColorDark(i, topList.length) }"
+                    >{{ i + 1 }}</span>{{ row.ip_location }}
+                  </td>
                   <td>{{ row.comment_count }}</td>
                   <td>
-                    <BProgress
-                      style="height: 5px"
-                      variant="primary"
-                      :value="pct(row)"
-                      :max="100"
-                    />
+                    <div
+                      class="rank-bar"
+                      role="progressbar"
+                      :aria-valuenow="pct(row)"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                    >
+                      <div
+                        class="rank-bar-fill"
+                        :style="{ width: pct(row) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, topList.length, 0.35)}, ${rankColor(i, topList.length)})` }"
+                      />
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -96,12 +107,18 @@
                     <td>{{ cityOf(row.ip_location) }}</td>
                     <td>
                       {{ row.score.toFixed(2) }}
-                      <BProgress
-                        style="height: 5px"
-                        variant="primary"
-                        :value="pctOfScore(row.score)"
-                        :max="100"
-                      />
+                      <div
+                        class="rank-bar"
+                        role="progressbar"
+                        :aria-valuenow="pctOfScore(row.score)"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      >
+                        <div
+                          class="rank-bar-fill"
+                          :style="{ width: pctOfScore(row.score) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, potentialTop15.length, 0.35)}, ${rankColor(i, potentialTop15.length)})` }"
+                        />
+                      </div>
                     </td>
                     <td>{{ row.comment_count }}</td>
                   </tr>
@@ -123,19 +140,25 @@
                         </thead>
                         <tbody>
                           <tr
-                            v-for="item in provinceDetail(row.ip_location)"
+                            v-for="(item, di) in provinceDetail(row.ip_location)"
                             :key="item.thread_id"
                           >
                             <td>{{ item.name }}</td>
                             <td>{{ item.comment_count }}</td>
                     <td>
                       {{ item.pct }}%
-                      <BProgress
-                        style="height: 5px"
-                        variant="success"
-                        :value="item.pct"
-                        :max="100"
-                      />
+                      <div
+                        class="rank-bar"
+                        role="progressbar"
+                        :aria-valuenow="item.pct"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                      >
+                        <div
+                          class="rank-bar-fill"
+                          :style="{ width: item.pct + '%', background: `linear-gradient(90deg, ${rankColorLight(di, provinceDetail(row.ip_location).length, 0.35)}, ${rankColor(di, provinceDetail(row.ip_location).length)})` }"
+                        />
+                      </div>
                     </td>
                           </tr>
                         </tbody>
@@ -177,6 +200,7 @@ import am5geodata_chinaLow from '@amcharts/amcharts5-geodata/chinaLow'
 import { musicApi, type ConcertPotentialRow } from '@/api/music'
 import { useResourceFilterStore } from '@/store/resourceFilter'
 import * as mock from './mock'
+import { rankColor, rankColorLight, rankColorDark } from './rankColors'
 
 interface IpRow { thread_id: string; ip_location: string; comment_count: number }
 
@@ -534,4 +558,29 @@ GROUP BY thread_id, ip_location;`
     margin-bottom: 0;
   }
 }
+
+.rank-chip {
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: -4px;
+}
+.rank-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(120, 90, 70, 0.16);
+  box-shadow: inset 0 1px 2px rgba(90, 60, 40, 0.14);
+  overflow: hidden;
+}
+.rank-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
 </style>

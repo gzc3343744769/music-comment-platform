@@ -24,7 +24,7 @@ html.theme-glass {
   --mac-border-soft: rgba(255, 255, 255, 0.08);
   --mac-separator: rgba(255, 255, 255, 0.09);
   --mac-hover: rgba(255, 255, 255, 0.08);
-  --mac-accent: #0a84ff;
+  --mac-accent: #d96f4e;
   --mac-blur: blur(30px) saturate(180%);
   --mac-blur-light: blur(18px) saturate(160%);
   --mac-shadow-win: 0 22px 70px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
@@ -36,7 +36,7 @@ html.theme-glass {
     'SimSun', serif;
 
   /* —— 仓库版外观功能（完整版无此滑块，保留并与卡面浓度联动）—— */
-  --glass-alpha: 0.65;
+  --glass-alpha: 0.55;
   --glass-blur: calc(var(--glass-alpha) * 30px);
   --app-text: #f2f4f8;
   --app-text-dim: color-mix(in srgb, var(--app-text) 62%, transparent);
@@ -445,7 +445,7 @@ html.theme-glass .content code {
 /* ============================== 卡片 ============================== */
 /* 浅灰磨砂卡：浓度随 --glass-alpha 缩放，拉满即完整版原样 */
 html.theme-glass .widget:not(.theme-helper-content) {
-  --widget-bg: rgba(192, 197, 208, calc(var(--glass-alpha) * 0.46));
+  --widget-bg: rgba(250, 240, 230, calc(var(--glass-alpha) * 0.42));
   background:
     linear-gradient(
       180deg,
@@ -453,7 +453,7 @@ html.theme-glass .widget:not(.theme-helper-content) {
       rgba(255, 255, 255, calc(var(--glass-alpha) * 0.08)) 46%,
       rgba(255, 255, 255, calc(var(--glass-alpha) * 0.03)) 100%
     ),
-    rgba(190, 195, 207, calc(var(--glass-alpha) * 0.48)) !important;
+    rgba(252, 243, 234, calc(var(--glass-alpha) * 0.44)) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   border: 1px solid rgba(255, 255, 255, calc(var(--glass-alpha) * 0.52)) !important;
@@ -736,13 +736,13 @@ html.theme-glass .widget .btn-outline-danger {
 }
 
 html.theme-glass .widget .btn-outline-primary {
-  color: #0b64c8 !important;
-  border-color: rgba(11, 100, 200, 0.4) !important;
+  color: #12809a !important;
+  border-color: rgba(18, 128, 154, 0.45) !important;
   background: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.5)) !important;
 
   &:hover {
     color: #fff !important;
-    background: rgba(11, 100, 200, 0.86) !important;
+    background: linear-gradient(135deg, #25c6da, #1593ad) !important;
   }
 }
 
@@ -1181,4 +1181,435 @@ html.theme-glass .pagination .page-item.disabled .page-link {
   background: transparent;
   color: var(--card-ink-dim);
   opacity: 0.55;
+}
+
+/* ============================== 全站审计调和（QQ 音乐透明主题 + 元素去单调） ============================== */
+/* 透明度：壁纸本身保持高清锐利（body::before 不加模糊），只有面板是磨砂；
+   侧栏/顶栏与卡片统一成一整块半透明玻璃，浓度随 --glass-alpha 联动 */
+
+html.theme-glass .sidebar {
+  -webkit-backdrop-filter: blur(calc(var(--glass-alpha) * 22px)) saturate(165%);
+  backdrop-filter: blur(calc(var(--glass-alpha) * 22px)) saturate(165%);
+  background:
+    linear-gradient(180deg, rgba(20, 16, 14, calc(var(--glass-alpha) * 0.34)), rgba(20, 16, 14, 0) 320px),
+    linear-gradient(90deg, rgba(24, 18, 16, calc(var(--glass-alpha) * 0.52)), rgba(24, 18, 16, calc(var(--glass-alpha) * 0.22))) !important;
+}
+
+html.theme-glass .app-header.navbar {
+  background: linear-gradient(180deg, rgba(255, 248, 240, calc(var(--glass-alpha) * 0.16)), rgba(255, 248, 240, calc(var(--glass-alpha) * 0.05))) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-alpha) * 20px)) saturate(165%);
+  backdrop-filter: blur(calc(var(--glass-alpha) * 20px)) saturate(165%);
+}
+
+/* 亮壁纸自动护字：加深顶部 scrim + 标题/面包屑字影（不改用户选的字色） */
+html.theme-glass[data-wall-bright='1'] body::after {
+  background:
+    linear-gradient(180deg, rgba(10, 14, 20, 0.42), rgba(10, 14, 20, 0) 280px),
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, rgba(8, 8, 12, 0), rgba(8, 8, 12, 0.1));
+}
+
+html.theme-glass[data-wall-bright='1'] .page-title,
+html.theme-glass[data-wall-bright='1'] .content-breadcrumb {
+  text-shadow: 0 1px 16px rgba(8, 12, 20, 0.55), 0 1px 3px rgba(8, 12, 20, 0.45);
+}
+
+/* —— 侧栏：分组标题渐变点 + 菜单图标逐项色调（不再全灰） —— */
+html.theme-glass .sidebar .navTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+
+  &::before {
+    content: '';
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #e88a68, #e8a94e);
+  }
+}
+
+html.theme-glass .sidebar .headerLink .icon {
+  border-radius: 8px;
+  transition: background-color 0.17s ease, color 0.17s ease, transform 0.17s ease;
+}
+
+html.theme-glass .sidebar .nav > .headerLink:nth-of-type(1) { --nav-tone: #e88a68; }
+html.theme-glass .sidebar .nav > .headerLink:nth-of-type(2) { --nav-tone: #e8a94e; }
+html.theme-glass .sidebar .nav > .headerLink:nth-of-type(3) { --nav-tone: #d98cb0; }
+html.theme-glass .sidebar .nav > .headerLink:nth-of-type(4) { --nav-tone: #25c6da; }
+html.theme-glass .sidebar .nav > .headerLink:nth-of-type(5) { --nav-tone: #4fb286; }
+
+html.theme-glass .sidebar .headerLink .icon {
+  color: var(--nav-tone, rgba(245, 245, 247, 0.72));
+  background: color-mix(in srgb, var(--nav-tone, #e88a68) 16%, transparent) !important;
+}
+
+html.theme-glass .sidebar .headerLink > a:hover .icon,
+html.theme-glass .sidebar .headerLink > div a:hover .icon {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--nav-tone, #e88a68) 30%, transparent) !important;
+}
+
+html.theme-glass .sidebar .headerLink a.router-link-active .icon,
+html.theme-glass .sidebar .headerLink a.sidebar-link-active .icon {
+  background: color-mix(in srgb, var(--nav-tone, #e88a68) 38%, transparent) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--nav-tone, #e88a68) 45%, transparent);
+}
+
+/* SQL 入口：字号收一档 + 状态点呼吸，标题不再截断 */
+html.theme-glass .consoleEntry {
+  gap: 8px;
+  padding: 8px 9px !important;
+
+  .entryIcon {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(232, 138, 104, 0.5), rgba(217, 111, 78, 0.35)) !important;
+  }
+
+  .entryTitle {
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .entrySub {
+    font-size: 10.5px;
+    opacity: 0.82;
+  }
+
+  .entryDot.is-live {
+    background: #4fb286;
+    box-shadow: 0 0 0 0 rgba(79, 178, 134, 0.55);
+    animation: console-dot-pulse 2s ease-out infinite;
+  }
+
+  .entryDot.is-idle {
+    background: #e8a94e;
+  }
+}
+
+@keyframes console-dot-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(79, 178, 134, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(79, 178, 134, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(79, 178, 134, 0); }
+}
+
+/* —— 面包屑玻璃胶囊 + 资源筛选胶囊 —— */
+html.theme-glass .content-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(24, 20, 18, calc(var(--glass-alpha) * 0.34));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+
+  .breadcrumb-item.active {
+    color: #ffd9c6 !important;
+    font-weight: 600;
+  }
+}
+
+html.theme-glass .app-header .nav-item.dropdown > .nav-link,
+html.theme-glass .app-header .dropdown-toggle {
+  border-radius: 999px;
+  background: rgba(24, 20, 18, calc(var(--glass-alpha) * 0.3));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+
+  &:hover {
+    background: rgba(232, 138, 104, 0.32);
+  }
+}
+
+html.theme-glass .app-header .count-badge {
+  background: linear-gradient(135deg, #e8a94e, #d96f4e) !important;
+  color: #fff !important;
+  border: none;
+}
+
+/* 资源筛选下拉：暖玻璃 + 勾选桃色 */
+html.theme-glass .resource-filter-menu {
+  background: rgba(38, 30, 26, 0.82) !important;
+
+  .form-check-input {
+    accent-color: #e88a68;
+  }
+
+  .text-primary {
+    color: #ffb59a !important;
+  }
+}
+
+/* —— 卡片标题：渐变强调条 + 关闭钮悬停桃圈 —— */
+html.theme-glass .widget:not(.theme-helper-content) > header .title,
+html.theme-glass .widget:not(.theme-helper-content) > header h5 {
+  position: relative;
+  padding-left: 12px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 4px;
+    height: 1.05em;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #e8a94e, #d96f4e);
+    transform: translateY(-50%);
+  }
+}
+
+html.theme-glass .widget > .widgetControls a:hover,
+html.theme-glass .widget > .widget-controls a:hover {
+  color: #fff !important;
+  background: rgba(217, 111, 78, 0.75);
+  border-radius: 50%;
+}
+
+/* —— 表格：表头暖渐变、首列加深、行间暖分隔 —— */
+html.theme-glass .table thead th {
+  background: linear-gradient(180deg,
+    rgba(255, 226, 205, calc(var(--glass-alpha) * 0.55)),
+    rgba(255, 240, 228, calc(var(--glass-alpha) * 0.34))) !important;
+  border-bottom: 1px solid rgba(201, 120, 80, calc(var(--glass-alpha) * 0.35));
+}
+
+html.theme-glass .table tbody td:first-child {
+  font-weight: 600;
+}
+
+/* —— 按钮：主/成功渐变 + 柔影，危险描边收柔 —— */
+html.theme-glass .btn-primary {
+  background: linear-gradient(135deg, #f0a37e, #d96f4e) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(217, 111, 78, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, #f4ad88, #e07854) !important;
+    box-shadow: 0 8px 22px rgba(217, 111, 78, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+}
+
+html.theme-glass .btn-success {
+  background: linear-gradient(135deg, #63c49a, #1f9d8f) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 6px 18px rgba(31, 157, 143, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+html.theme-glass .widget .btn-outline-danger {
+  color: #c0455a !important;
+  border-color: rgba(192, 69, 90, 0.35) !important;
+
+  &:hover {
+    background: linear-gradient(135deg, #e07a8a, #c0455a) !important;
+    border-color: transparent !important;
+  }
+}
+
+/* 复选框/开关：桃色 accent，不再黑块 */
+html.theme-glass .form-check-input {
+  accent-color: #e88a68;
+  border-color: rgba(120, 90, 70, 0.45);
+  background-color: rgba(255, 251, 247, calc(var(--glass-alpha) * 0.75));
+  cursor: pointer;
+
+  &:checked {
+    background-color: #e88a68;
+    border-color: #d96f4e;
+  }
+
+  &:focus {
+    box-shadow: 0 0 0 4px rgba(232, 138, 104, 0.25);
+    border-color: rgba(232, 138, 104, 0.85);
+  }
+}
+
+html.theme-glass .form-switch .form-check-input {
+  width: 2.6em;
+  height: 1.4em;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba(120,90,70,0.55)'/%3e%3c/svg%3e");
+
+  &:checked {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+  }
+}
+
+/* 类型徽章渐变（歌单琥珀 / 歌曲桃玫，语义不变但不平） */
+html.theme-glass .badge.bg-info {
+  color: #7a4d12 !important;
+  background: linear-gradient(135deg, rgba(232, 169, 78, 0.42), rgba(232, 169, 78, 0.24)) !important;
+}
+
+html.theme-glass .badge.bg-primary {
+  color: #8a3b26 !important;
+  background: linear-gradient(135deg, rgba(232, 138, 104, 0.45), rgba(217, 111, 78, 0.26)) !important;
+}
+
+/* 进度条轨道暖化 + 圆头 */
+html.theme-glass .progress {
+  background: rgba(120, 90, 70, calc(var(--glass-alpha) * 0.18));
+  box-shadow: inset 0 1px 2px rgba(90, 60, 40, 0.12);
+}
+
+html.theme-glass .progress-bar {
+  border-radius: 999px;
+}
+
+html.theme-glass .progress-bar.bg-warning {
+  background: linear-gradient(90deg, #f2c879, #e8a94e);
+}
+
+html.theme-glass .progress-bar.bg-danger {
+  background: linear-gradient(90deg, #eda0a8, #d95f6e);
+}
+
+/* SQL 片段条：暖玻璃 + 操作标签渐变 */
+html.theme-glass .widget .sql-snippet {
+  border-radius: 12px;
+  overflow: hidden;
+
+  summary {
+    background: linear-gradient(90deg,
+      rgba(255, 232, 214, calc(var(--glass-alpha) * 0.55)),
+      rgba(255, 251, 247, calc(var(--glass-alpha) * 0.34))) !important;
+    transition: background-color 0.17s ease;
+
+    &:hover {
+      background: linear-gradient(90deg,
+        rgba(255, 220, 196, calc(var(--glass-alpha) * 0.7)),
+        rgba(255, 240, 228, calc(var(--glass-alpha) * 0.45))) !important;
+    }
+  }
+}
+
+/* —— 主题齿轮：完整圆钮内嵌右缘，不再半露橙块 —— */
+html.theme-glass .theme-helper .theme-helper-toggler {
+  transform: translateX(-6px);
+}
+
+html.theme-glass .theme-helper .theme-helper-spinner {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgba(240, 163, 126, 0.92), rgba(217, 111, 78, 0.92)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  box-shadow: 0 10px 26px rgba(160, 80, 45, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  i:first-of-type {
+    margin-right: 0;
+    font-size: 19px;
+  }
+
+  i:last-of-type {
+    display: none;
+  }
+
+  &:hover {
+    transform: translateY(-2px) rotate(24deg);
+    box-shadow: 0 14px 30px rgba(160, 80, 45, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* 主题面板：文字对比 + 选中环桃色 + 滑块渐变轨 */
+html.theme-glass .theme-helper-content {
+  h3, h5 {
+    color: #fff;
+    text-shadow: 0 1px 10px rgba(20, 14, 10, 0.45);
+  }
+
+  .text-muted, small {
+    color: rgba(255, 244, 234, 0.88) !important;
+    text-shadow: 0 1px 8px rgba(20, 14, 10, 0.4);
+  }
+
+  .wallpaper-box.active,
+  .font-color-box.active {
+    border-color: #ffb59a;
+    box-shadow: 0 0 0 2px rgba(232, 138, 104, 0.55), 0 8px 20px rgba(120, 60, 35, 0.35);
+  }
+
+  .glass-alpha-slider {
+    background: linear-gradient(90deg, rgba(37, 198, 218, 0.55), rgba(232, 169, 78, 0.75), rgba(217, 111, 78, 0.9)) !important;
+
+    &::-webkit-slider-thumb {
+      background: #fff !important;
+      border: 2px solid #d96f4e !important;
+      box-shadow: 0 2px 10px rgba(140, 70, 40, 0.45);
+    }
+
+    &::-moz-range-thumb {
+      background: #fff !important;
+      border: 2px solid #d96f4e !important;
+    }
+  }
+
+  .glass-alpha-value {
+    color: #ffd9c6;
+    font-weight: 700;
+  }
+}
+
+/* 下拉/弹窗暖深玻璃（去模板冷黑蓝） */
+html.theme-glass .dropdown-menu {
+  background: rgba(40, 31, 27, 0.84) !important;
+
+  .dropdown-item:hover,
+  .dropdown-item:focus,
+  .dropdown-item:active {
+    background: linear-gradient(90deg, rgba(232, 138, 104, 0.85), rgba(217, 111, 78, 0.85)) !important;
+  }
+}
+
+html.theme-glass .modal-content {
+  background: rgba(40, 31, 27, 0.88) !important;
+}
+
+/* 加载 spinner 桃色 */
+html.theme-glass .widget .loader .spinner {
+  color: #d96f4e;
+}
+
+/* 滚动条暖化 */
+html.theme-glass ::-webkit-scrollbar-thumb {
+  background: rgba(232, 178, 150, 0.4);
+  background-clip: content-box;
+
+  &:hover {
+    background: rgba(232, 138, 104, 0.6);
+    background-clip: content-box;
+  }
+}
+
+/* 空状态/提示：暖渐变底 + 左强调边 */
+html.theme-glass .widget .alert {
+  background: linear-gradient(90deg,
+    rgba(255, 214, 170, calc(var(--glass-alpha) * 0.42)),
+    rgba(255, 240, 222, calc(var(--glass-alpha) * 0.26)));
+  border-left: 4px solid #e8a94e;
+}
+
+/* 主题面板分区间距：滑块百分比不再与标题重叠 */
+html.theme-glass .theme-helper-content .theme-settings {
+  margin-bottom: 24px;
+
+  h5 {
+    margin-bottom: 12px;
+  }
+
+  .glass-alpha-row {
+    padding-right: 2px;
+  }
 }

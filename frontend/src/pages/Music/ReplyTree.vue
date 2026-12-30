@@ -243,11 +243,16 @@ function doJump() {
 
 // 歌单归属配色：按 thread_id 稳定取色，区分不同歌单/歌曲
 // 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
-const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#4fb286', '#9b8fd4', '#d98cb0', '#5b8dd9', '#c2512f']
 function threadColor(tid: string): string {
-  let h = 0
-  for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
-  return THREAD_COLORS[h % THREAD_COLORS.length]
+  // FNV-1a + 乘法散列：相近的 thread_id 也能分散到不同色（旧哈希曾把不同资源撞成同色）
+  let h = 0x811c9dc5
+  for (const ch of tid) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193)
+  }
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995)
+  return THREAD_COLORS[Math.abs(h) % THREAD_COLORS.length]
 }
 
 function maxDepthOf(n: ReplyNode): number {
@@ -269,7 +274,7 @@ function toEchartsNode(n: ReplyNode): Record<string, unknown> {
     value: n.content,
     depth: n.depth,
     liked: n.liked_count,
-    itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)] },
+    itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)], borderColor: '#fff', borderWidth: 2, shadowBlur: 8, shadowColor: 'rgba(120,70,40,0.35)' },
     label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#23272f', lineHeight: 20, textBorderColor: 'transparent', textBorderWidth: 0 }, b: { fontSize: 10, color: '#565d68', lineHeight: 16, textBorderColor: 'transparent', textBorderWidth: 0 } } },
     children: n.children.map(toEchartsNode),
   }
@@ -319,7 +324,7 @@ const treeOption = computed(() => ({
     roam: true,          // 滚轮缩放 + 拖拽平移，看清多层级内容
     expandAndCollapse: true,
     initialTreeDepth: 3,
-    lineStyle: { width: 1.5, curveness: 0.4, color: '#556' },
+    lineStyle: { width: 2, curveness: 0.4, color: 'rgba(163,74,36,0.45)' },
     label: { position: 'top', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 },
     leaves: { label: { position: 'bottom', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 } },
   }],

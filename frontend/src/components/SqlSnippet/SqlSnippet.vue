@@ -30,13 +30,13 @@ const props = withDefaults(defineProps<{
 
 // 操作类型 → 徽标 CSS 类与配色
 const OP_META: Record<string, { cls: string; color: string }> = {
-  'SELECT': { cls: 'select', color: '#7f8b9c' },
-  'VIEW': { cls: 'view', color: '#b08fc4' },
+  'SELECT': { cls: 'select', color: '#1593ad' },
+  'VIEW': { cls: 'view', color: '#9b8fd4' },
   'WITH RECURSIVE': { cls: 'recursive', color: '#d96f4e' },
-  'INSERT': { cls: 'insert', color: '#8fae78' },
-  'UPDATE': { cls: 'update', color: '#e8b04e' },
-  'DELETE': { cls: 'delete', color: '#d01432' },
-  'DDL': { cls: 'ddl', color: '#d97b72' },
+  'INSERT': { cls: 'insert', color: '#4fb286' },
+  'UPDATE': { cls: 'update', color: '#e8a94e' },
+  'DELETE': { cls: 'delete', color: '#d95f6e' },
+  'DDL': { cls: 'ddl', color: '#e88a68' },
 }
 
 const opMeta = computed(() => OP_META[props.op] ?? null)

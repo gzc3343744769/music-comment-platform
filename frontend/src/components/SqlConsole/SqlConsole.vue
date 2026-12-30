@@ -499,19 +499,18 @@ onBeforeUnmount(() => {
     class="sql-console"
     :class="{ 'is-dragging': dragging, 'is-resizing': resizing, 'is-max': maximized }"
     :style="winStyle"
-    aria-label="SQL 运行日志（可拖动窗口）"
+    aria-label="SQL 日志（课程设计增删改查实时监控，可拖动窗口）"
   >
     <header
       class="console-bar"
       @pointerdown="onHeaderPointerDown"
       @dblclick="toggleMaximize"
     >
-      <span class="console-dots">
-        <i class="dot dot-red" />
-        <i class="dot dot-amber" />
-        <i class="dot dot-green" />
+      <span class="console-badge"><i class="la la-database" /></span>
+      <span class="console-title">
+        <b>SQL 日志</b>
+        <small>课程设计 · 增删改查实时监控</small>
       </span>
-      <span class="console-file">music-db-console.log</span>
       <span class="console-last">{{ lastPreview }}</span>
       <span
         class="console-state"
@@ -651,7 +650,9 @@ onBeforeUnmount(() => {
         v-if="!filtered.length"
         class="log-empty"
       >
-        暂无 SQL 流水 —— 在页面里点「读库 / 增量采集 / 删除 / 取消」，这里会实时打印对应的增删改查语句
+        <i class="la la-database log-empty-icon" />
+        <span class="log-empty-title">还没有 SQL 记录</span>
+        <span>这是数据库课程设计的监控板块：在页面里做一次查询、采集、删除或取消，<br>对应的增删改查语句会实时出现在这里，方便对照前端操作与数据库执行。</span>
       </div>
       <div
         v-for="item in filtered"

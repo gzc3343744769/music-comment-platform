@@ -189,11 +189,16 @@ function threadName(threadId: string): string {
 
 // 歌单/歌曲归属配色：按 thread_id 稳定取色，区分不同资源（与回复树页一致）
 // 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
-const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#7fc8a9', '#b08fc4', '#d97b72', '#5b8dd9']
+const THREAD_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#4fb286', '#9b8fd4', '#d98cb0', '#5b8dd9', '#c2512f']
 function threadColor(tid: string): string {
-  let h = 0
-  for (const ch of tid) h = (h * 31 + ch.charCodeAt(0)) % 997
-  return THREAD_COLORS[h % THREAD_COLORS.length]
+  // FNV-1a + 乘法散列：相近的 thread_id 也能分散到不同色（旧哈希曾把不同资源撞成同色）
+  let h = 0x811c9dc5
+  for (const ch of tid) {
+    h ^= ch.charCodeAt(0)
+    h = Math.imul(h, 0x01000193)
+  }
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995)
+  return THREAD_COLORS[Math.abs(h) % THREAD_COLORS.length]
 }
 
 async function fetchRows() {

@@ -1,14 +1,14 @@
 // 深色终端色板（对齐 v2 冷蓝主题的“运行日志”终端）
-$term-bg: #10131c;
-$term-head: #161b2b;
-$term-border: #262d42;
-$term-fg: #d6d9e3;
-$term-dim: #7d8497;
+$term-bg: #1d1713;
+$term-head: #2a2019;
+$term-border: #453329;
+$term-fg: #f0e6da;
+$term-dim: #b8a696;
 $term-error: #ef4444;
 $term-warn: #f59e0b;
 $term-ok: #10b981;
-$term-accent: #2c5fc4;
-$term-accent-hover: #3a4568;
+$term-accent: #d96f4e;
+$term-accent-hover: #5a4034;
 $mono: Consolas, Monaco, 'Courier New', monospace;
 
 .sql-console {
@@ -74,7 +74,7 @@ $mono: Consolas, Monaco, 'Courier New', monospace;
   }
 
   &:hover {
-    background: #1c2233;
+    background: #33261e;
   }
 }
 
@@ -359,7 +359,7 @@ $mono: Consolas, Monaco, 'Courier New', monospace;
   font-family: $mono;
   font-size: 10px;
   color: $term-dim;
-  background: #262d42;
+  background: #453329;
   border: 1px solid $term-border;
   border-radius: 5px;
   opacity: 0;
@@ -659,5 +659,218 @@ $mono: Consolas, Monaco, 'Courier New', monospace;
 
   .console-bar {
     justify-content: space-between;
+  }
+}
+
+/* ---------------- SQL 日志：暖玻璃活动日志（课程设计板块，非外挂终端） ---------------- */
+.sql-console {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(165deg, rgba(52, 38, 30, 0.86), rgba(34, 25, 20, 0.9));
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 214, 190, 0.28);
+  border-radius: 18px;
+  box-shadow:
+    0 28px 70px rgba(40, 20, 10, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.console-bar {
+  flex-basis: 52px;
+  gap: 11px;
+  padding: 0 12px 0 14px;
+  background: linear-gradient(90deg, rgba(255, 226, 205, 0.14), rgba(255, 226, 205, 0.04));
+  border-bottom: 1px solid rgba(255, 214, 190, 0.18);
+
+  &:hover {
+    background: linear-gradient(90deg, rgba(255, 226, 205, 0.18), rgba(255, 226, 205, 0.06));
+  }
+}
+
+.console-badge {
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(145deg, #f0a37e, #d96f4e);
+  box-shadow: 0 6px 16px rgba(180, 90, 50, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.console-title {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  line-height: 1.25;
+
+  b {
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: #fff6ec;
+  }
+
+  small {
+    font-size: 10.5px;
+    color: rgba(255, 226, 205, 0.72);
+    white-space: nowrap;
+  }
+}
+
+.console-last {
+  font-family: $mono;
+  color: rgba(240, 230, 218, 0.55);
+}
+
+.console-toolbar {
+  background: rgba(255, 226, 205, 0.05);
+  border-bottom: 1px solid rgba(255, 214, 190, 0.14);
+}
+
+.seg {
+  border-radius: 999px;
+  background: rgba(20, 14, 11, 0.35);
+  border-color: rgba(255, 214, 190, 0.16);
+}
+
+.seg-btn {
+  border-radius: 999px;
+  font-family: inherit;
+
+  &.active {
+    background: linear-gradient(135deg, #f0a37e, #d96f4e);
+    box-shadow: 0 4px 12px rgba(180, 90, 50, 0.4);
+  }
+}
+
+.console-search {
+  border-radius: 999px;
+  background: rgba(20, 14, 11, 0.35);
+  border-color: rgba(255, 214, 190, 0.16);
+
+  &:focus {
+    border-color: rgba(232, 138, 104, 0.8);
+    box-shadow: 0 0 0 3px rgba(232, 138, 104, 0.22);
+  }
+}
+
+.ghost-btn {
+  border-radius: 999px;
+  font-family: inherit;
+  border-color: rgba(255, 214, 190, 0.2);
+}
+
+.console-body {
+  background: transparent;
+  padding: 10px 12px 12px;
+}
+
+/* 每条日志一张小卡：左操作色条 + 柔入场 */
+.log-line {
+  margin-bottom: 6px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 240, 228, 0.055);
+  border: 1px solid rgba(255, 214, 190, 0.1);
+  border-left: 3px solid rgba(184, 166, 150, 0.5);
+  animation: log-line-in 0.28s ease both;
+
+  &:hover {
+    background: rgba(255, 240, 228, 0.1);
+  }
+
+  &:has(.tag-select) { border-left-color: #25c6da; }
+  &:has(.tag-insert) { border-left-color: #4fb286; }
+  &:has(.tag-update) { border-left-color: #e8a94e; }
+  &:has(.tag-delete) { border-left-color: #e07a8a; }
+  &:has(.tag-explain) { border-left-color: #9b8fd4; }
+  &:has(.tag-ddl) { border-left-color: #e88a68; }
+}
+
+@keyframes log-line-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+.log-ts {
+  font-family: $mono;
+  font-size: 11px;
+  padding-top: 2px;
+}
+
+.log-tag {
+  min-width: 58px;
+  padding: 2px 7px;
+  text-align: center;
+  border-radius: 999px;
+  font-family: $mono;
+  letter-spacing: 0.03em;
+
+  &.tag-select { color: #a5e8f2; background: rgba(37, 198, 218, 0.2); }
+  &.tag-insert { color: #a9e6c8; background: rgba(79, 178, 134, 0.22); }
+  &.tag-update { color: #f6d49a; background: rgba(232, 169, 78, 0.22); }
+  &.tag-delete { color: #f3b3bc; background: rgba(224, 122, 138, 0.22); }
+  &.tag-explain { color: #cfc6f2; background: rgba(155, 143, 212, 0.24); }
+  &.tag-ddl { color: #ffc9ae; background: rgba(232, 138, 104, 0.24); }
+}
+
+.log-lvl {
+  border-radius: 999px;
+
+  &.lvl-INFO { color: #a5e8f2; background: rgba(37, 198, 218, 0.16); }
+  &.lvl-WARN { color: #f6d49a; background: rgba(232, 169, 78, 0.2); }
+  &.lvl-ERROR { color: #f3b3bc; background: rgba(224, 122, 138, 0.22); }
+}
+
+.log-sql {
+  font-family: $mono;
+
+  :deep(.kw) { color: #ffb59a; }
+  :deep(.fn) { color: #a9e6c8; }
+}
+
+.log-meta {
+  display: block;
+  margin-top: 2px;
+  color: rgba(240, 230, 218, 0.58);
+}
+
+.log-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 28px;
+  color: rgba(240, 230, 218, 0.72);
+
+  .log-empty-icon {
+    display: grid;
+    place-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 24px;
+    color: #ffd9c6;
+    background: linear-gradient(145deg, rgba(240, 163, 126, 0.4), rgba(217, 111, 78, 0.28));
+    border: 1px solid rgba(255, 214, 190, 0.3);
+  }
+
+  .log-empty-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff6ec;
+  }
+}
+
+.console-foot {
+  background: rgba(255, 226, 205, 0.05);
+  border-top: 1px solid rgba(255, 214, 190, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-line {
+    animation: none;
   }
 }
