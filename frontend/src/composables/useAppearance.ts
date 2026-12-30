@@ -21,12 +21,13 @@ export const WALLPAPERS: Wallpaper[] = [
   { id: 'lake-dusk', name: '山水·暮色·栈桥', url: '/wallpapers/lake-dusk.jpg' },
 ]
 
-/* v2：默认改高清照片壁纸 + 卡片透明度 65%（既透出高清背景又看清文字），让新默认对已有浏览器生效一次 */
-const WALLPAPER_KEY = 'mc-appearance-wallpaper-v2'
+/* v3：默认改中间的人物氛围感高清壁纸（休闲穿搭·居家场景），让新默认对已有浏览器生效一次；
+   透明度键保持 v2，用户已调的透明度不被重置 */
+const WALLPAPER_KEY = 'mc-appearance-wallpaper-v3'
 const GLASS_ALPHA_KEY = 'mc-appearance-glass-alpha-v2'
 const TEXT_COLOR_KEY = 'mc-appearance-text-color'
 
-const DEFAULT_WALLPAPER_ID = 'lake-dusk'
+const DEFAULT_WALLPAPER_ID = 'home-wear'
 
 export const wallpaperId = ref<string>(DEFAULT_WALLPAPER_ID)
 /** 玻璃面板浓度：0 = 卡片完全透明（文字直接压壁纸），1 = 完整版原浓度（默认） */
