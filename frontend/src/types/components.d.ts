@@ -38,6 +38,7 @@ declare module 'vue' {
     Header: typeof import('./../components/Header/Header.vue')['default']
     Helper: typeof import('./../components/Helper/Helper.vue')['default']
     Layout: typeof import('./../components/Layout/Layout.vue')['default']
+    LiveFlow: typeof import('./../components/LiveFlow/LiveFlow.vue')['default']
     Loader: typeof import('./../components/Loader/Loader.vue')['default']
     NavLink: typeof import('./../components/Sidebar/NavLink/NavLink.vue')['default']
     ResourceFilter: typeof import('./../components/Header/ResourceFilter.vue')['default']

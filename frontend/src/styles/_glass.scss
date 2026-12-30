@@ -36,14 +36,29 @@ html.theme-glass {
     'SimSun', serif;
 
   /* —— 仓库版外观功能（完整版无此滑块，保留并与卡面浓度联动）—— */
-  --glass-alpha: 0.55;
+  /* 默认 0%：卡片全透、高清壁纸氛围拉满；可读性由下方光晕系统兜底 */
+  --glass-alpha: 0;
   --glass-blur: calc(var(--glass-alpha) * 30px);
   --app-text: #f2f4f8;
   --app-text-dim: color-mix(in srgb, var(--app-text) 62%, transparent);
-  /* 卡内墨色曲线比卡面陡：alpha 65% 时卡面已透出高清壁纸，文字仍是完整深墨；
-     只有拉到很低（<~30%）才逐渐回到全站字色直接压壁纸 */
-  --card-ink: color-mix(in srgb, #1a1d22 calc(min(var(--glass-alpha) * 1.7, 1) * 100%), var(--app-text));
-  --card-ink-dim: color-mix(in srgb, rgba(30, 34, 40, 0.78) calc(min(var(--glass-alpha) * 1.7, 1) * 100%), var(--app-text-dim));
+  /* 光晕强度：浓度 ≥55% 时为 0（磨砂卡面本身保可读），降到 0 时为 1。
+     卡内深墨字配白色光晕、卡外白字配深色光晕，多层紧贴字形的阴影相当于
+     给每个字描一圈柔边，亮/暗壁纸区域都读得清，又不糊成卡面填充 */
+  --halo: calc(max(0, 0.55 - var(--glass-alpha)) * 1.818);
+  --halo-light:
+    0 0 calc(var(--halo) * 2px) rgba(255, 255, 255, calc(var(--halo) * 0.95)),
+    0 1px calc(var(--halo) * 3px) rgba(255, 255, 255, calc(var(--halo) * 0.9)),
+    0 0 calc(var(--halo) * 7px) rgba(255, 252, 248, calc(var(--halo) * 0.85)),
+    0 0 calc(var(--halo) * 16px) rgba(255, 250, 244, calc(var(--halo) * 0.55));
+  --halo-dark:
+    0 0 calc(var(--halo) * 2px) rgba(8, 10, 16, calc(var(--halo) * 0.9)),
+    0 1px calc(var(--halo) * 3px) rgba(8, 10, 16, calc(var(--halo) * 0.85)),
+    0 0 calc(var(--halo) * 8px) rgba(8, 10, 16, calc(var(--halo) * 0.7)),
+    0 0 calc(var(--halo) * 18px) rgba(8, 10, 16, calc(var(--halo) * 0.5));
+  /* 卡内墨色恒为深墨（不再随浓度变白）：0% 时深墨 + 白光晕在亮壁纸上最稳，
+     暗壁纸区域靠光晕描边；次级墨色随光晕增强趋近不透明 */
+  --card-ink: #1a1d22;
+  --card-ink-dim: rgba(30, 34, 40, calc(0.78 + var(--halo) * 0.22));
   color-scheme: dark;
 }
 
@@ -1612,4 +1627,332 @@ html.theme-glass .theme-helper-content .theme-settings {
   .glass-alpha-row {
     padding-right: 2px;
   }
+}
+
+/* ============================== 0% 全透可读系统 ============================== */
+/* 默认浓度 0%：卡面填充消失、高清壁纸原图铺满，氛围拉满；
+   可读性靠三件事：①文字光晕（--halo 随浓度降低增强，≥55% 自动归零）
+   ②卡片发丝描边（白边 + 极淡暗外框，亮/暗背景都读得出边界）
+   ③控件类元素（按钮/输入/徽章/胶囊/分页）保留足够实底——它们是元素不是卡面。
+   所有下限都写成 alpha*X + halo*Y：55% 以上与审计版逐像素一致，0% 时下限生效。 */
+
+/* —— 光晕挂载：text-shadow 可继承，卡内深墨配白晕、卡外白字配暗晕 —— */
+html.theme-glass .widget:not(.theme-helper-content) {
+  text-shadow: var(--halo-light);
+}
+
+/* 渐变数字是透明字形 + 背景裁剪，text-shadow 会透过字形糊出来，必须豁免
+   （数字本身已有彩色 drop-shadow，另在 Overview 里补白色辉光） */
+html.theme-glass .widget .widget-body h2 {
+  text-shadow: none;
+}
+
+html.theme-glass .sidebar,
+html.theme-glass .app-header.navbar,
+html.theme-glass .content {
+  text-shadow: var(--halo-dark);
+}
+
+/* 卡内再嵌卡（主题面板/下拉/弹窗是深色实底浮层）不吃卡外暗晕 */
+html.theme-glass .theme-helper-content,
+html.theme-glass .dropdown-menu,
+html.theme-glass .modal-content,
+html.theme-glass .sql-console {
+  text-shadow: none;
+}
+
+/* 标题：原有字影 + 光晕叠加，0% 时压得住亮空/白裙 */
+html.theme-glass .page-title {
+  text-shadow:
+    0 1px 14px rgba(8, 10, 16, 0.38),
+    0 1px 2px rgba(8, 10, 16, 0.3),
+    var(--halo-dark);
+}
+
+html.theme-glass[data-wall-bright='1'] .page-title {
+  text-shadow:
+    0 1px 16px rgba(8, 12, 20, 0.55),
+    0 1px 3px rgba(8, 12, 20, 0.45),
+    var(--halo-dark);
+}
+
+/* 卡外次级白字：0% 时提到全白 + 字重微增 */
+html.theme-glass .content .text-muted,
+html.theme-glass .content small,
+html.theme-glass .content .card-subtitle,
+html.theme-glass .content .widget-subtitle {
+  color: rgba(255, 255, 255, calc(0.82 + var(--halo) * 0.18)) !important;
+  font-weight: calc(400 + var(--halo) * 100);
+}
+
+/* 卡内小字：字重随光晕微增，笔画更实 */
+html.theme-glass .widget .text-muted,
+html.theme-glass .widget small,
+html.theme-glass .widget .stat-sub {
+  /* 重申卡内次级墨色，压过上方卡外白字规则（同权重靠后胜） */
+  color: var(--card-ink-dim) !important;
+  font-weight: calc(400 + var(--halo) * 100);
+}
+
+html.theme-glass .table td {
+  font-weight: calc(500 + var(--halo) * 100);
+}
+
+/* —— 卡片发丝描边：0% 时白边 + 极淡暗外框双线，边界读得出但不像填充 —— */
+html.theme-glass .widget:not(.theme-helper-content) {
+  border-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.52 + var(--halo) * 0.55)) !important;
+  box-shadow:
+    0 10px 30px rgba(26, 30, 38, calc(var(--glass-alpha) * 0.18)),
+    0 0 0 1px rgba(30, 34, 40, calc(var(--halo) * 0.1)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-alpha) * 0.4 + var(--halo) * 0.35)) !important;
+
+  &:hover {
+    border-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.7 + var(--halo) * 0.75)) !important;
+    box-shadow:
+      0 14px 36px rgba(26, 30, 38, calc(var(--glass-alpha) * 0.22)),
+      0 0 0 1px rgba(30, 34, 40, calc(var(--halo) * 0.14)),
+      inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.45)) !important;
+  }
+
+  > header {
+    border-bottom-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.14 + var(--halo) * 0.22));
+  }
+}
+
+html.theme-glass .widgetBody > footer {
+  border-top-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.12 + var(--halo) * 0.2));
+}
+
+/* —— 表格：表头/行分隔/底纹下限，0% 时结构仍在 —— */
+html.theme-glass .widget .table {
+  background: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.14 + var(--halo) * 0.1));
+}
+
+html.theme-glass .table {
+  border-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.12 + var(--halo) * 0.2));
+
+  > :not(caption) > * > * {
+    border-bottom-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.1 + var(--halo) * 0.18));
+  }
+
+  thead th {
+    background: linear-gradient(180deg,
+      rgba(255, 226, 205, calc(var(--glass-alpha) * 0.55 + var(--halo) * 0.42)),
+      rgba(255, 240, 228, calc(var(--glass-alpha) * 0.34 + var(--halo) * 0.3))) !important;
+    border-bottom-color: rgba(201, 120, 80, calc(var(--glass-alpha) * 0.35 + var(--halo) * 0.4));
+  }
+
+  tbody tr:hover {
+    background: rgba(255, 251, 247, calc(0.09 + var(--halo) * 0.22));
+  }
+}
+
+html.theme-glass .table-striped > tbody > tr:nth-of-type(odd) > * {
+  --bs-table-accent-bg: rgba(255, 251, 247, calc(0.03 + var(--halo) * 0.12));
+}
+
+/* —— 控件实底下限：输入/选择/默认按钮/描边按钮/复选/进度/提示/代码条 —— */
+html.theme-glass .widget .form-control,
+html.theme-glass .widget .form-select {
+  background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.66 + var(--halo) * 0.72)) !important;
+  border-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.16 + var(--halo) * 0.3)) !important;
+  text-shadow: none;
+
+  &:focus {
+    background-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.82 + var(--halo) * 0.88)) !important;
+  }
+}
+
+html.theme-glass .widget .btn-default,
+html.theme-glass .widget .btn-light,
+html.theme-glass .widget .btn-outline-secondary {
+  background: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.6 + var(--halo) * 0.72)) !important;
+  border-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.16 + var(--halo) * 0.28)) !important;
+  text-shadow: none;
+}
+
+html.theme-glass .widget .btn-outline-danger,
+html.theme-glass .widget .btn-outline-primary,
+html.theme-glass .widget .btn-outline-success {
+  background: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.68)) !important;
+  text-shadow: none;
+}
+
+html.theme-glass .btn-primary,
+html.theme-glass .btn-success {
+  text-shadow: 0 1px 3px rgba(90, 40, 20, 0.35);
+}
+
+html.theme-glass .form-check-input {
+  background-color: rgba(255, 251, 247, calc(var(--glass-alpha) * 0.75 + var(--halo) * 0.85));
+
+  &:checked {
+    background-color: #e88a68;
+  }
+}
+
+html.theme-glass .progress {
+  background: rgba(120, 90, 70, calc(var(--glass-alpha) * 0.18 + var(--halo) * 0.3));
+}
+
+html.theme-glass .widget .alert {
+  background: linear-gradient(90deg,
+    rgba(255, 214, 170, calc(var(--glass-alpha) * 0.42 + var(--halo) * 0.55)),
+    rgba(255, 240, 222, calc(var(--glass-alpha) * 0.26 + var(--halo) * 0.42)));
+}
+
+html.theme-glass .widget .sql-snippet {
+  border-color: rgba(24, 28, 34, calc(var(--glass-alpha) * 0.14 + var(--halo) * 0.28)) !important;
+
+  summary {
+    background: linear-gradient(90deg,
+      rgba(255, 232, 214, calc(var(--glass-alpha) * 0.55 + var(--halo) * 0.62)),
+      rgba(255, 251, 247, calc(var(--glass-alpha) * 0.34 + var(--halo) * 0.5))) !important;
+  }
+}
+
+/* 徽章：底色加深下限 + 去光晕（实底小块不需要描边） */
+html.theme-glass .badge {
+  text-shadow: none;
+
+  &.bg-success { background: rgba(64, 160, 92, calc(0.18 + var(--halo) * 0.3)) !important; }
+  &.bg-info { background: linear-gradient(135deg, rgba(232, 169, 78, calc(0.42 + var(--halo) * 0.3)), rgba(232, 169, 78, calc(0.24 + var(--halo) * 0.3))) !important; }
+  &.bg-primary { background: linear-gradient(135deg, rgba(232, 138, 104, calc(0.45 + var(--halo) * 0.3)), rgba(217, 111, 78, calc(0.26 + var(--halo) * 0.3))) !important; }
+  &.bg-warning { background: rgba(217, 164, 65, calc(0.22 + var(--halo) * 0.3)) !important; }
+  &.bg-danger { background: rgba(208, 20, 50, calc(0.14 + var(--halo) * 0.26)) !important; }
+  &.bg-secondary { background: rgba(255, 251, 247, calc(0.1 + var(--halo) * 0.5)) !important; }
+}
+
+/* 分页胶囊实底下限 */
+html.theme-glass .pagination .page-link {
+  border-color: rgba(120, 90, 70, calc(var(--glass-alpha) * 0.28 + var(--halo) * 0.4));
+  background: rgba(255, 251, 247, calc(var(--glass-alpha) * 0.55 + var(--halo) * 0.75));
+  text-shadow: none;
+}
+
+html.theme-glass .pagination .page-item.disabled .page-link {
+  background: rgba(255, 251, 247, calc(var(--halo) * 0.45));
+  opacity: calc(0.55 + var(--halo) * 0.25);
+}
+
+/* 分段控件（天/小时等）：未选态也给实底 */
+html.theme-glass .btn-group > .btn.inactive-control {
+  background: rgba(255, 255, 255, calc(0.1 + var(--halo) * 0.55)) !important;
+  color: color-mix(in srgb, #1a1d22 calc(var(--halo) * 100%), rgba(245, 245, 247, 0.9)) !important;
+  text-shadow: none;
+}
+
+/* —— 侧栏：0% 时左侧留极淡暗渐变 + 全白字 + 暗晕，亮边也读得清 —— */
+html.theme-glass .sidebar {
+  background:
+    linear-gradient(180deg, rgba(20, 16, 14, calc(var(--glass-alpha) * 0.34 + var(--halo) * 0.22)), rgba(20, 16, 14, 0) 320px),
+    linear-gradient(90deg, rgba(24, 18, 16, calc(var(--glass-alpha) * 0.52 + var(--halo) * 0.3)), rgba(24, 18, 16, calc(var(--glass-alpha) * 0.22 + var(--halo) * 0.1))) !important;
+  border-right-color: rgba(255, 255, 255, calc(0.16 + var(--halo) * 0.22));
+}
+
+html.theme-glass .sidebar .navTitle {
+  color: rgba(255, 255, 255, calc(0.62 + var(--halo) * 0.38)) !important;
+  font-weight: calc(400 + var(--halo) * 200);
+}
+
+html.theme-glass .sidebar .headerLink > a,
+html.theme-glass .sidebar .headerLink > div a {
+  color: rgba(255, 255, 255, calc(0.95 + var(--halo) * 0.05)) !important;
+  font-weight: calc(400 + var(--halo) * 100);
+}
+
+html.theme-glass .sidebar .sub-menu .headerLink > a,
+html.theme-glass .sidebar .sub-menu .headerLink > div a {
+  color: rgba(255, 255, 255, calc(0.68 + var(--halo) * 0.32)) !important;
+}
+
+html.theme-glass .sidebar .headerLink .icon {
+  background: color-mix(in srgb, var(--nav-tone, #e88a68) calc(16% + var(--halo) * 26%), transparent) !important;
+  filter: drop-shadow(0 1px calc(var(--halo) * 3px) rgba(8, 10, 16, calc(var(--halo) * 0.55)));
+}
+
+html.theme-glass .sidebar .headerLink a.router-link-active,
+html.theme-glass .sidebar .headerLink a.sidebar-link-active {
+  background: rgba(255, 255, 255, calc(0.13 + var(--halo) * 0.14)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(var(--halo) * 0.35));
+}
+
+html.theme-glass .consoleEntry {
+  background: rgba(24, 18, 16, calc(0.06 + var(--halo) * 0.34)) !important;
+  border-color: rgba(255, 255, 255, calc(0.08 + var(--halo) * 0.24)) !important;
+  color: #fff;
+
+  .entrySub {
+    opacity: calc(0.82 + var(--halo) * 0.18);
+  }
+
+  &:hover,
+  &.is-open {
+    background: rgba(24, 18, 16, calc(0.11 + var(--halo) * 0.42)) !important;
+  }
+}
+
+/* —— 顶栏/面包屑/资源筛选胶囊：0% 时暗玻璃实底下限 —— */
+html.theme-glass .content-breadcrumb {
+  background: rgba(24, 20, 18, calc(var(--glass-alpha) * 0.34 + var(--halo) * 0.38));
+  border-color: rgba(255, 255, 255, calc(0.16 + var(--halo) * 0.18));
+
+  .breadcrumb-item,
+  .breadcrumb-item a {
+    color: rgba(255, 255, 255, calc(0.5 + var(--halo) * 0.42)) !important;
+  }
+}
+
+html.theme-glass .app-header .nav-item.dropdown > .nav-link,
+html.theme-glass .app-header .dropdown-toggle {
+  background: rgba(24, 20, 18, calc(var(--glass-alpha) * 0.3 + var(--halo) * 0.38));
+  border-color: rgba(255, 255, 255, calc(0.16 + var(--halo) * 0.18));
+  color: #fff !important;
+}
+
+html.theme-glass .app-header.navbar {
+  border-bottom-color: rgba(255, 255, 255, calc(0.09 + var(--halo) * 0.16)) !important;
+}
+
+/* 顶部护字渐变随光晕加深一点（只护标题区，不压壁纸氛围） */
+html.theme-glass body::after {
+  background:
+    linear-gradient(180deg, rgba(8, 8, 12, calc(0.3 + var(--halo) * 0.14)), rgba(8, 8, 12, 0) 240px),
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, rgba(8, 8, 12, var(--mac-scrim-top)), rgba(8, 8, 12, var(--mac-scrim-bottom)));
+}
+
+html.theme-glass[data-wall-bright='1'] body::after {
+  background:
+    linear-gradient(180deg, rgba(10, 14, 20, calc(0.42 + var(--halo) * 0.12)), rgba(10, 14, 20, 0) 280px),
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, rgba(8, 8, 12, 0), rgba(8, 8, 12, 0.1));
+}
+
+/* —— 页内深色小面板（采集日志行/IP 下钻）：浅字配暗晕 + 底色下限 —— */
+html.theme-glass .log-row td {
+  background: color-mix(in srgb, var(--input-bg, #3a382f)
+      calc((var(--glass-alpha) + var(--halo) * 0.55) * 100%), transparent) !important;
+  text-shadow: var(--halo-dark);
+}
+
+html.theme-glass .log-row .text-muted {
+  color: rgba(233, 235, 248, calc(0.55 + var(--halo) * 0.4)) !important;
+}
+
+html.theme-glass .province-detail {
+  background: color-mix(in srgb, var(--input-bg, #3a382f)
+      calc((var(--glass-alpha) + var(--halo) * 0.4) * 100%), transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, calc(var(--halo) * 0.22));
+}
+
+/* 排名条轨道下限（IP/热评等页内条形） */
+html.theme-glass .rank-bar,
+html.theme-glass .pos-bar {
+  background: rgba(120, 90, 70, calc(0.16 + var(--halo) * 0.22));
+}
+
+/* KPI 副标题/卡内说明行：0% 时字重提到 600，压得住发丝/亮裙细节 */
+html.theme-glass .widget .stat-sub {
+  font-weight: calc(500 + var(--halo) * 100);
 }

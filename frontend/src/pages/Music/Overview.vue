@@ -3,6 +3,14 @@
     <h1 class="page-title">
       分析总览 <small>资源热度榜 · stats_daily 物化</small>
     </h1>
+
+    <!-- 1227 完整版动态波形：数据只用 summary 已有字段，不新增接口 -->
+    <LiveFlow
+      :total="summary.total_comments"
+      :likes="summary.total_likes"
+      :users="summary.total_users"
+    />
+
     <BRow>
       <!-- 统计卡：1227 完整版 KPI 卡（柱状 / 面积折线 / 头像网络 / 区间滑杆） -->
       <BCol
@@ -385,6 +393,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import Widget from '@/components/Widget/Widget.vue'
 import SqlSnippet from '@/components/SqlSnippet/SqlSnippet.vue'
+import LiveFlow from '@/components/LiveFlow/LiveFlow.vue'
 import VChart from 'vue-echarts'
 import { setupEcharts } from './echartsSetup'
 import { musicApi, type OverviewRow } from '@/api/music'
@@ -494,20 +503,20 @@ const trendOption = computed(() => {
   return {
     tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
     // 图例与坐标轴文字白色，适配深色玻璃卡片
-    legend: { type: 'scroll', top: 0, textStyle: { color: '#2a2e35' } },
+    legend: { type: 'scroll', top: 0, textStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 } },
     grid: { left: 48, right: 56, top: 48, bottom: 32 },
     xAxis: {
       type: 'category',
       data: dates,
-      axisLabel: { color: '#2a2e35' },
+      axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
     },
     yAxis: [
       {
         type: 'value',
         name: '热度指数',
-        axisLabel: { color: '#2a2e35' },
-        nameTextStyle: { color: '#2a2e35' },
-        splitLine: { lineStyle: { color: 'rgba(120,90,70,0.16)' } },
+        axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
+        nameTextStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
+        splitLine: { lineStyle: { color: 'rgba(90,70,55,0.3)' } },
       },
     ],
     series: ids.map((id) => ({
@@ -530,7 +539,7 @@ const donutOption = computed(() => ({
   legend: {
     bottom: 0,
     type: displayedRows.value.length > 8 ? 'scroll' : 'plain',
-    textStyle: { color: '#2a2e35' },
+    textStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
   },
   series: [{
     type: 'pie',
@@ -624,19 +633,19 @@ watch(granularity, fetchTrends)
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  filter: drop-shadow(0 2px 12px rgba(21, 147, 173, 0.3));
+  filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.95))) drop-shadow(0 0 calc(var(--halo, 0) * 11px) rgba(255,255,255,calc(var(--halo, 0) * 0.8))) drop-shadow(0 2px 12px rgba(21, 147, 173, 0.3));
   min-width: 0;
   white-space: nowrap;
 }
 .kpi-spark { flex: 0 0 auto; width: 76px; height: 28px; margin-top: 6px; }
 .kpi-heart { flex: 0 0 auto; margin-top: 10px; font-size: 1.55rem; line-height: 1; color: #e05a6d; text-shadow: 0 2px 10px rgba(224, 90, 109, 0.35); }
-.kpi-bars { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 5px; min-height: 70px; padding: 4px 2px 3px; border-bottom: 1px solid rgba(120, 90, 70, 0.25); }
-.kpi-bars i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; transition: height 0.35s ease; }
-.kpi-area { flex: 1 1 auto; width: 100%; min-height: 70px; }
-.kpi-net { flex: 1 1 auto; width: 100%; min-height: 74px; }
+.kpi-bars { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 5px; min-height: 70px; padding: 4px 2px 3px; border-bottom: 1px solid rgba(90, 70, 55, calc(0.25 + var(--halo, 0) * 0.35)); }
+.kpi-bars i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; transition: height 0.35s ease; box-shadow: inset 0 0 0 1px rgba(255,255,255,calc(var(--halo, 0) * 0.55)); filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.5))); }
+.kpi-area { flex: 1 1 auto; width: 100%; min-height: 70px; filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.6))); }
+.kpi-net { flex: 1 1 auto; width: 100%; min-height: 74px; filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.6))); }
 .kpi-slider { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-height: 70px; }
-.kpi-slider-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: rgba(44, 37, 30, 0.66); }
-.kpi-track { position: relative; height: 10px; border-radius: 999px; background: rgba(152, 141, 130, 0.32); }
+.kpi-slider-scale { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 600; color: rgba(44, 37, 30, calc(0.66 + var(--halo, 0) * 0.34)); }
+.kpi-track { position: relative; height: 10px; border-radius: 999px; background: rgba(120, 105, 92, calc(0.32 + var(--halo, 0) * 0.3)); box-shadow: inset 0 1px 2px rgba(90,60,40,0.18), 0 0 0 1px rgba(255,255,255,calc(var(--halo, 0) * 0.5)); }
 .kpi-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #25c6da, #1f9d8f); }
 .kpi-knob { position: absolute; top: 50%; width: 18px; height: 18px; margin-left: -9px; transform: translateY(-50%); border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.05); }
 .kpi-sub { margin-top: auto; }
@@ -647,14 +656,14 @@ watch(granularity, fetchTrends)
   border-color: rgba(255,255,255,0.95) !important;
 }
 .kpi-card--slider :deep(.widget) .title,
-.kpi-card--slider :deep(.widget) .title * { color: #17171b !important; text-shadow: none !important; }
-.dashboard-page .kpi-card--slider :deep(.widget-body) h2.stat-value { background: none; -webkit-text-fill-color: #1f9d8f; color: #1f9d8f; filter: none; }
+.kpi-card--slider :deep(.widget) .title * { color: #17171b !important; }
+.dashboard-page .kpi-card--slider :deep(.widget-body) h2.stat-value { background: none; -webkit-text-fill-color: #1f9d8f; color: #177a6e; filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.95))) drop-shadow(0 0 calc(var(--halo, 0) * 11px) rgba(255,255,255,calc(var(--halo, 0) * 0.8))); }
 .kpi-card--slider :deep(.widget) .stat-sub { color: #2a2a30 !important; }
 .kpi-card--slider :deep(.widget) .text-muted,
-.kpi-card--slider :deep(.widget) .text-muted small { color: rgba(48,44,42,0.7) !important; }
+.kpi-card--slider :deep(.widget) .text-muted small { color: rgba(48,44,42,calc(0.7 + var(--halo, 0) * 0.3)) !important; }
 /* 四卡数字各有色调（蓝/桃/紫/青），红色只保留爱心小点缀 */
-.dashboard-page .kpi-card--area :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #f4b183 0%, #e88a68 48%, #d96f4e 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(217, 111, 78, 0.3)); }
-.dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #cdb2e8 0%, #b08fc4 48%, #8a6fb8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
+.dashboard-page .kpi-card--area :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #f4b183 0%, #e88a68 48%, #d96f4e 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.95))) drop-shadow(0 0 calc(var(--halo, 0) * 11px) rgba(255,255,255,calc(var(--halo, 0) * 0.8))) drop-shadow(0 2px 12px rgba(217, 111, 78, 0.3)); }
+.dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #cdb2e8 0%, #b08fc4 48%, #8a6fb8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--halo, 0) * 3px) rgba(255,255,255,calc(var(--halo, 0) * 0.95))) drop-shadow(0 0 calc(var(--halo, 0) * 11px) rgba(255,255,255,calc(var(--halo, 0) * 0.8))) drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
 @media (prefers-reduced-motion: reduce) { .kpi-bars i { transition: none; } }
 .pos-bar { height: 6px; border-radius: 999px; background: rgba(120,90,70,0.16); box-shadow: inset 0 1px 2px rgba(90,60,40,0.14); overflow: hidden; }
 .pos-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }

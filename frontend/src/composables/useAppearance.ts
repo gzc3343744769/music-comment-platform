@@ -25,19 +25,19 @@ export const WALLPAPERS: Wallpaper[] = [
 ]
 
 /* v4：相册换 1227 版 6–12 号主题、默认 9 号树荫白衫；
-   透明度键 v3：默认浓度按 QQ 音乐透明主题调到 55%，让新默认对已有浏览器生效一次，
-   之后滑块 0~100% 仍可自由调并持久化 */
+   透明度键 v4：默认浓度改为 0%（卡片全透、高清壁纸氛围拉满，文字靠光晕系统保可读），
+   让新默认对已有浏览器生效一次，之后滑块 0~100% 仍可自由调并持久化 */
 const WALLPAPER_KEY = 'mc-appearance-wallpaper-v4'
-const GLASS_ALPHA_KEY = 'mc-appearance-glass-alpha-v3'
+const GLASS_ALPHA_KEY = 'mc-appearance-glass-alpha-v4'
 const TEXT_COLOR_KEY = 'mc-appearance-text-color'
 
 const DEFAULT_WALLPAPER_ID = 'shade-girl'
 
 export const wallpaperId = ref<string>(DEFAULT_WALLPAPER_ID)
 /** 玻璃面板浓度：0 = 卡片完全透明（文字直接压壁纸），1 = 完整版原浓度 */
-/** 默认 55%（QQ 音乐电脑版透明主题式）：壁纸保持高清锐利，卡片/侧栏是半透明磨砂，
-    高清背景透出来、卡内深墨字仍清楚；滑块可调 0~100% */
-export const glassAlpha = ref<number>(0.55)
+/** 默认 0%：卡片全透、高清壁纸氛围拉满；文字/元素靠 _glass.scss 的光晕系统
+    （随浓度降低自动增强）保可读。滑块可调 0~100%，拉高即回到磨砂玻璃 */
+export const glassAlpha = ref<number>(0)
 /** 全站字体颜色：壁纸偏亮时选深色字，避免白字融进背景 */
 export const textColor = ref<string>('#f2f4f8')
 

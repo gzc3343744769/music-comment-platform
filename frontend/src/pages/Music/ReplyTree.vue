@@ -275,7 +275,7 @@ function toEchartsNode(n: ReplyNode): Record<string, unknown> {
     depth: n.depth,
     liked: n.liked_count,
     itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)], borderColor: '#fff', borderWidth: 2, shadowBlur: 8, shadowColor: 'rgba(120,70,40,0.35)' },
-    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#23272f', lineHeight: 20, textBorderColor: 'transparent', textBorderWidth: 0 }, b: { fontSize: 10, color: '#565d68', lineHeight: 16, textBorderColor: 'transparent', textBorderWidth: 0 } } },
+    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#23272f', lineHeight: 20, textBorderColor: 'rgba(255,255,255,0.92)', textBorderWidth: 3 }, b: { fontSize: 10, color: '#3d434e', lineHeight: 16, textBorderColor: 'rgba(255,255,255,0.92)', textBorderWidth: 3 } } },
     children: n.children.map(toEchartsNode),
   }
 }
@@ -325,8 +325,8 @@ const treeOption = computed(() => ({
     expandAndCollapse: true,
     initialTreeDepth: 3,
     lineStyle: { width: 2, curveness: 0.4, color: 'rgba(163,74,36,0.45)' },
-    label: { position: 'top', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 },
-    leaves: { label: { position: 'bottom', distance: 10, color: '#23272f', textBorderColor: 'transparent', textBorderWidth: 0 } },
+    label: { position: 'top', distance: 10, color: '#23272f', textBorderColor: 'rgba(255,255,255,0.92)', textBorderWidth: 3 },
+    leaves: { label: { position: 'bottom', distance: 10, color: '#23272f', textBorderColor: 'rgba(255,255,255,0.92)', textBorderWidth: 3 } },
   }],
 }))
 

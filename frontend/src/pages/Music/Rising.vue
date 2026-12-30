@@ -233,16 +233,16 @@ const barOption = computed(() => ({
   xAxis: {
     type: 'value',
     name: '点赞/小时',
-    axisLabel: { color: '#2a2e35' },
-    nameTextStyle: { color: '#2a2e35' },
-    splitLine: { lineStyle: { color: 'rgba(120,90,70,0.16)' } },
+    axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
+    nameTextStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
+    splitLine: { lineStyle: { color: 'rgba(90,70,55,0.3)' } },
   },
   yAxis: {
     type: 'category',
     inverse: true,
     data: rows.value.map((r) => r.user_nickname),
     // 用户名（纵轴类目标签）白色，适配深色玻璃卡
-    axisLabel: { color: '#2a2e35' },
+    axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
   },
   series: [{
     type: 'bar',
@@ -260,10 +260,10 @@ const barOption = computed(() => ({
         },
         borderRadius: [0, 7, 7, 0],
       },
-      label: { color: rankColorDark(idx, rows.value.length) },
+      label: { color: rankColorDark(idx, rows.value.length), textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
     })),
     barWidth: 14,
-    label: { show: true, position: 'right', fontWeight: 600 },
+    label: { show: true, position: 'right', fontWeight: 700, textBorderColor: 'rgba(255,255,255,0.9)', textBorderWidth: 3 },
   }],
 }))
 
