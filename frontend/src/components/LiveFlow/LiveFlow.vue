@@ -150,7 +150,7 @@ function draw(t: number) {
     ctx.fill()
 
     // 白色宽描边打底（光晕），彩色细线在上：0% 全透压照片也读得清
-    for (const [width, style] of [[5, 'rgba(255,255,255,0.55)'], [2, ribbon.stroke]] as const) {
+    for (const [width, style] of [[3.5, 'rgba(255,255,255,0.45)'], [2, ribbon.stroke]] as const) {
       ctx.beginPath()
       for (let x = 0; x <= cssW; x += step) {
         const xr = x / cssW
