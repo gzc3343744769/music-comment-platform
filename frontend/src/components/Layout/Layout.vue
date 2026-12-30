@@ -14,8 +14,8 @@ const route = useRoute()
 const layoutStore = useLayoutStore()
 const content = ref<HTMLElement | null>(null)
 
-// 侧边栏占比（%）：以拖拽把手为分界，默认 10%，浮动范围 10%~15%
-const sidebarPct = ref(clampPct(Number(localStorage.getItem('sidebarPct')) || 10))
+// 侧边栏占比（%）：以拖拽把手为分界，默认 12.5%（菜单文字不换行），浮动范围 10%~15%
+const sidebarPct = ref(clampPct(Number(localStorage.getItem('sidebarPct')) || 12.5))
 
 function clampPct(v: number): number {
   return Math.min(15, Math.max(10, v))

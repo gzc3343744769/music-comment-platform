@@ -365,7 +365,12 @@ html.theme-glass .sidebar .nav-link-nested > a {
   margin: 2px 0;
   padding: 9px 12px !important;
   border-radius: var(--control-radius);
+  white-space: nowrap;
   transition: background-color 0.17s ease, color 0.17s ease, transform 0.17s ease;
+
+  .icon {
+    flex-shrink: 0;
+  }
 }
 
 html.theme-glass .sidebar .sidebar-link:hover,
@@ -410,6 +415,18 @@ html.theme-glass .sidebar .consoleEntry {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.045);
   border-color: var(--hairline);
+  white-space: nowrap;
+
+  .entryText {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .entryTitle,
+  .entrySub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &:hover,
   &.is-open {
