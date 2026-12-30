@@ -7,24 +7,22 @@
     <Widget
       :title="chartTitle"
       custom-header
-      close
     >
       <VChart
         :option="barOption"
         autoresize
-        style="height: 520px"
+        :style="{ height: chartHeight }"
       />
     </Widget>
 
     <!-- 榜单 -->
     <Widget
-      class="mt-xlg"
-      title="<h5>正在 <span class='fw-semi-bold'>发酵的热评</span></h5>"
-      body-class="widget-table-overflow"
+      
+      title="<h5>正在发酵的热评</h5>"
       custom-header
     >
-      <div class="d-flex align-items-center gap-2 px-2 pt-2">
-        <span class="text-muted small">数据来源：</span>
+      <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+        <span class="small fw-semi-bold">数据来源</span>
         <BFormSelect
           v-model="source"
           size="sm"
@@ -44,8 +42,8 @@
               <th>#</th>
               <th>用户</th>
               <th>评论内容</th>
-              <th>点赞变化</th>
-              <th>增速/小时</th>
+              <th class="num">点赞变化</th>
+              <th class="num">增速/小时</th>
               <th>资源</th>
             </tr>
           </thead>
@@ -53,7 +51,6 @@
             <tr
               v-for="(row, idx) in rows"
               :key="row.comment_id"
-              :style="{ backgroundColor: threadColor(row.thread_id) + '1f' }"
             >
               <td>
                 <span
@@ -64,33 +61,41 @@
               <td class="text-nowrap">
                 <span class="fw-semi-bold">{{ row.user_nickname }}</span>
               </td>
-              <td style="max-width: 220px">
-                <span class="text-muted content-clamp">{{ row.content }}</span>
+              <td>
+                <span class="content-clamp" :title="row.content">{{ row.content }}</span>
               </td>
-              <td class="text-nowrap">
-                <span class="text-muted">{{ row.prev_liked }}</span>
+              <td class="text-nowrap num">
+                <span class="text-muted">{{ row.prev_liked.toLocaleString() }}</span>
                 <i
                   class="la la-arrow-right mx-1 rotate-315"
                   :style="{ color: rankColor(idx, rows.length) }"
                 />
-                <span class="fw-semi-bold">{{ row.cur_liked }}</span>
+                <span class="fw-semi-bold">{{ row.cur_liked.toLocaleString() }}</span>
                 <BBadge
                   class="ms-1"
                   :style="{ backgroundColor: rankColorLight(idx, rows.length, 0.78), color: rankColorDark(idx, rows.length) }"
-                >+{{ row.likes_gained }}</BBadge>
+                >+{{ row.likes_gained.toLocaleString() }}</BBadge>
               </td>
-              <td>
+              <td class="num">
                 <span
                   class="fw-semi-bold"
                   :style="{ color: rankColorDark(idx, rows.length) }"
-                >{{ row.likes_per_hour }}</span>
+                >{{ Number(row.likes_per_hour).toFixed(1) }}<small class="speed-unit">/h</small></span>
               </td>
               <td class="text-nowrap">
                 <span
                   class="d-inline-block me-1 align-middle"
                   :style="{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: threadColor(row.thread_id) }"
                 />
-                <span class="text-muted small">{{ row.resource_name ?? threadName(row.thread_id) }}</span>
+                <span class="resource-name">{{ row.resource_name ?? threadName(row.thread_id) }}</span>
+              </td>
+            </tr>
+            <tr v-if="!rows.length">
+              <td colspan="6">
+                <div class="empty-state">
+                  <i class="la la-music empty-icon" />
+                  暂无发酵中的热评，换个数据来源试试
+                </div>
               </td>
             </tr>
           </tbody>
@@ -109,7 +114,7 @@
           <BFormInput
             v-model="jumpPage"
             size="sm"
-            style="width: 64px"
+            style="width: 52px"
             class="text-center"
             @keyup.enter="doJump"
           />
@@ -117,13 +122,13 @@
         </div>
       </div>
       <SqlSnippet
-        class="m-3 mb-2"
+        class="mt-3"
         :sql="risingQuerySql"
         op="SELECT"
         label="查询 —— 蹿升榜（/api/rising，source=all）"
       />
       <SqlSnippet
-        class="m-3 mt-0"
+        class="mt-2"
         :sql="risingViewSql"
         op="VIEW"
         label="视图定义 —— v_rising_comments（拉链表 + LAG 点赞增速）"
@@ -169,7 +174,7 @@ function doJump() {
 watch(page, () => {
   fetchRows()
   // 翻页后回到页面顶部，直接看新一页的图表与榜单
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' })
 })
 
 // 当前页对应的 Top 区间：第 1 页 Top 1-20，第 2 页 Top 21-40 …
@@ -180,12 +185,17 @@ const rangeLabel = computed(() => {
 })
 
 const chartTitle = computed(() =>
-  `<h5>点赞增速 <span class='fw-semi-bold'>Top ${rangeLabel.value}</span></h5>`,
+  `<h5>点赞增速 Top ${rangeLabel.value}</h5>`,
 )
 
 function threadName(threadId: string): string {
-  return threads.find((t) => t.threadId === threadId)?.name ?? threadId
+  const hit = threads.find((t) => t.threadId === threadId)?.name
+  if (hit) return hit
+  const kind = threadId.startsWith('A_PL') ? '歌单' : '歌曲'
+  return `${kind} · …${threadId.slice(-4)}`
 }
+
+const chartHeight = computed(() => `${Math.min(640, Math.max(320, rows.value.length * 38 + 72))}px`)
 
 // 歌单/歌曲归属配色：按 thread_id 稳定取色，区分不同资源（与回复树页一致）
 // 暖色透明玻璃为核心（桃/琥珀），1227 条形图蓝 #25c6da 只作搭配色之一
@@ -228,21 +238,21 @@ watch(filterSelected, () => {
 })
 
 const barOption = computed(() => ({
-  tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
-  grid: { left: 130, right: 32, top: 16, bottom: 32 },
+  tooltip: { trigger: 'item', padding: [10, 14], backgroundColor: 'rgba(255,251,247,0.96)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35', fontSize: 12.5 }, extraCssText: 'border-radius:12px;box-shadow:0 12px 32px rgba(60,40,25,.18);', formatter: (x: any) => { const r = rows.value[x.dataIndex]; return r ? `<b>#${x.dataIndex + 1} ${r.user_nickname}</b><br/>增速 <b>${Number(r.likes_per_hour).toFixed(1)}</b> 点赞/小时<br/>${r.prev_liked.toLocaleString()} → ${r.cur_liked.toLocaleString()}` : '' } },
+  grid: { left: 138, right: 64, top: 14, bottom: 30 },
   xAxis: {
     type: 'value',
     name: '点赞/小时',
-    axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
-    nameTextStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
-    splitLine: { lineStyle: { color: 'rgba(90,70,55,0.3)' } },
+    axisLabel: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+    nameTextStyle: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+    splitLine: { lineStyle: { color: 'rgba(90,70,55,0.15)' } },
   },
   yAxis: {
     type: 'category',
     inverse: true,
-    data: rows.value.map((r) => r.user_nickname),
+    data: rows.value.map((r, i) => `${i + 1}  ${r.user_nickname}`),
     // 用户名（纵轴类目标签）白色，适配深色玻璃卡
-    axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
+    axisLabel: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
   },
   series: [{
     type: 'bar',
@@ -260,10 +270,11 @@ const barOption = computed(() => ({
         },
         borderRadius: [0, 7, 7, 0],
       },
-      label: { color: rankColorDark(idx, rows.value.length), textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
+      label: { color: rankColorDark(idx, rows.value.length), textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
     })),
     barWidth: 14,
-    label: { show: true, position: 'right', fontWeight: 700, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
+    label: { show: true, position: 'right', fontWeight: 700, formatter: (x: any) => Number(x.value).toFixed(1), textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+    emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(120,70,40,0.3)' } },
   }],
 }))
 
@@ -320,25 +331,16 @@ WHERE p.is_current = 1
 <style lang="scss" scoped>
 /* 评论内容列：限高 + 上下滚动，长评不再撑爆行高（约 4 行） */
 .content-clamp {
-  display: inline-block;
-  max-width: 100%;
-  max-height: 92px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   word-break: break-word;
-  white-space: pre-wrap;
-  line-height: 1.5;
-  padding-right: 4px;
-
-  &::-webkit-scrollbar {
-    width: 5px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 3px;
-  }
+  line-height: 1.55;
+  font-size: 13.5px;
 }
+.resource-name { font-size: 13px; font-weight: 500; }
+.speed-unit { margin-left: 2px; font-size: 11px; font-weight: 500; opacity: 0.65; }
 </style>
 <style scoped>
 /* 名次胶囊：底色/字色按排名递进（与柱状图同色），行内 style 注入 */
@@ -346,10 +348,11 @@ WHERE p.is_current = 1
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 26px;
+  min-width: 24px;
+  height: 24px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: 8px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 </style>

@@ -874,3 +874,15 @@ $mono: Consolas, Monaco, 'Courier New', monospace;
     animation: none;
   }
 }
+
+/* 精细打磨：高亮补色、复制常驻弱显、分段按钮热区、工具栏不挤压 */
+.sql-console .log-sql .str { color: #f2c879; }
+.sql-console .log-sql .num { color: #9fc6d8; }
+.sql-console .log-sql .cm { color: rgba(220,200,185,0.55); font-style: italic; }
+.sql-console .log-copy { opacity: 0.45; }
+.sql-console .log-line:hover .log-copy { opacity: 1; }
+.sql-console .seg-btn { min-height: 28px; font-size: 11.5px; }
+.sql-console .console-toolbar { flex-wrap: wrap; row-gap: 6px; }
+@media (max-width: 560px) {
+  .sql-console { left: 8px !important; right: 8px; width: auto !important; }
+}

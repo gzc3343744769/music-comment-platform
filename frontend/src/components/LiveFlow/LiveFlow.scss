@@ -26,7 +26,7 @@
     inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-alpha, 0) * 0.4 + var(--halo, 1) * 0.35));
   color: var(--card-ink, #1a1d22);
   text-shadow: var(--halo-light, none);
-  cursor: crosshair;
+  cursor: default;
   user-select: none;
   isolation: isolate;
 }

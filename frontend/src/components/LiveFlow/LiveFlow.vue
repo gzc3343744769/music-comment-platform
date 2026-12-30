@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 /**
  * 实时声量流（1227 完整版首页动效，适配暖色透明玻璃主题）
@@ -20,12 +20,6 @@ const props = withDefaults(defineProps<{
   hint: '移动鼠标 —— 声波会跟着指针起伏',
 })
 
-const stats = computed(() => [
-  { num: props.total.toLocaleString(), cap: '评论记录' },
-  { num: props.likes.toLocaleString(), cap: '累计点赞' },
-  { num: props.users.toLocaleString(), cap: '采集用户' },
-])
-
 const hostRef = ref<HTMLElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
@@ -42,31 +36,31 @@ type Ribbon = {
 /* 暖色调三带 + 1227 蓝作搭配色（不作核心色） */
 const RIBBONS: Ribbon[] = [
   {
-    base: 0.58,
+    base: 0.64,
     amp: 0.1,
     freq: 1.6,
     speed: 0.42,
     phase: 0,
-    stroke: 'rgba(217, 111, 78, 0.95)',
-    fill: ['rgba(232, 138, 104, 0.42)', 'rgba(232, 138, 104, 0.02)'],
+    stroke: 'rgba(217, 111, 78, 0.82)',
+    fill: ['rgba(232, 138, 104, 0.22)', 'rgba(232, 138, 104, 0.02)'],
   },
   {
-    base: 0.46,
+    base: 0.55,
     amp: 0.08,
     freq: 2.2,
     speed: -0.32,
     phase: 1.7,
-    stroke: 'rgba(21, 147, 173, 0.9)',
-    fill: ['rgba(37, 198, 218, 0.34)', 'rgba(37, 198, 218, 0.02)'],
+    stroke: 'rgba(21, 147, 173, 0.78)',
+    fill: ['rgba(37, 198, 218, 0.18)', 'rgba(37, 198, 218, 0.02)'],
   },
   {
-    base: 0.68,
+    base: 0.74,
     amp: 0.055,
     freq: 3.1,
     speed: 0.24,
     phase: 3.4,
-    stroke: 'rgba(217, 164, 65, 0.85)',
-    fill: ['rgba(232, 169, 78, 0.28)', 'rgba(232, 169, 78, 0.02)'],
+    stroke: 'rgba(217, 164, 65, 0.75)',
+    fill: ['rgba(232, 169, 78, 0.15)', 'rgba(232, 169, 78, 0.02)'],
   },
 ]
 
@@ -330,28 +324,6 @@ onBeforeUnmount(() => {
       </p>
     </div>
 
-    <!-- 指针实时读数 -->
-    <div
-      class="live-flow-readout"
-      :class="{ 'is-on': readout.on }"
-    >
-      <span class="ro-item">X <b>{{ readout.x }}</b>%</span>
-      <span class="ro-sep">·</span>
-      <span class="ro-item">Y <b>{{ readout.y }}</b>%</span>
-      <span class="ro-sep">·</span>
-      <span class="ro-item">牵引 <b>{{ readout.pull }}</b></span>
-    </div>
-
-    <div class="live-flow-stats">
-      <div
-        v-for="stat in stats"
-        :key="stat.cap"
-        class="stat"
-      >
-        <span class="num">{{ stat.num }}</span>
-        <span class="cap">{{ stat.cap }}</span>
-      </div>
-    </div>
   </section>
 </template>
 

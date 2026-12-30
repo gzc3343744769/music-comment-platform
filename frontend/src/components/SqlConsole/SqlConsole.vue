@@ -52,11 +52,6 @@ const filtered = computed(() => {
   })
 })
 
-const lastPreview = computed(() => {
-  const last = entries.value[entries.value.length - 1]
-  return last ? `${last.time}  ${last.op}  ${last.sql}` : '等待数据库操作…'
-})
-
 const errorCount = computed(() => entries.value.filter((item) => item.level === 'ERROR').length)
 
 // SQL 语法高亮：先转义再套色，避免用户输入里的尖括号被当成 HTML
@@ -72,8 +67,11 @@ function escapeHtml(text: string): string {
 
 function highlightSql(sql: string): string {
   return escapeHtml(sql)
+    .replace(/(--[^^\n]*)/g, '<span class="cm">$1</span>')
+    .replace(/('[^']*')/g, '<span class="str">$1</span>')
     .replace(SQL_KEYWORDS, '<span class="kw">$1</span>')
     .replace(SQL_FUNCS, '<span class="fn">$1</span>')
+    .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>')
 }
 
 // 单条复制：答辩截图 / 课后整理时直接把这行 SQL + 耗时贴进报告
@@ -269,7 +267,7 @@ watch(open, (value) => {
 interface Geom { x: number; y: number; w: number; h: number }
 type Dir = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw'
 
-const MIN_W = 420
+const MIN_W = Math.min(420, Math.max(300, window.innerWidth - 16))
 const MIN_H = 200
 const EDGE = 12
 const GEOM_KEY = 'sql-console-geom-v2'
@@ -467,7 +465,6 @@ const winStyle = computed(() => {
   }
 })
 
-const sizeLabel = computed(() => `${Math.round(geom.value.w)} × ${Math.round(geom.value.h)}`)
 
 const RESIZE_DIRS: Dir[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 
@@ -511,7 +508,6 @@ onBeforeUnmount(() => {
         <b>SQL 日志</b>
         <small>课程设计 · 增删改查实时监控</small>
       </span>
-      <span class="console-last">{{ lastPreview }}</span>
       <span
         class="console-state"
         :class="`state-${status}`"
@@ -652,7 +648,7 @@ onBeforeUnmount(() => {
       >
         <i class="la la-database log-empty-icon" />
         <span class="log-empty-title">还没有 SQL 记录</span>
-        <span>这是数据库课程设计的监控板块：在页面里做一次查询、采集、删除或取消，<br>对应的增删改查语句会实时出现在这里，方便对照前端操作与数据库执行。</span>
+        <span>这是数据库课程设计的监控板块：点一次「立即采集」，INSERT 会实时出现在这里，<br>方便对照前端操作、SQL 语句与数据库里的数据变化。</span>
       </div>
       <div
         v-for="item in filtered"
@@ -661,6 +657,7 @@ onBeforeUnmount(() => {
       >
         <span class="log-ts">{{ item.time }}</span>
         <span
+          v-if="item.level !== 'INFO'"
           class="log-lvl"
           :class="`lvl-${item.level}`"
         >{{ item.level }}</span>
@@ -699,7 +696,6 @@ onBeforeUnmount(() => {
         拖动标题栏移动 · 拖边角缩放 · 双击标题栏最大化
       </span>
       <span class="foot-geom">
-        {{ sizeLabel }}
         <button
           type="button"
           class="ghost-mini"

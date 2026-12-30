@@ -1965,3 +1965,358 @@ html.theme-glass .pos-bar {
 html.theme-glass .widget .stat-sub {
   font-weight: calc(500 + var(--halo) * 100);
 }
+
+/* ============================== 精细打磨层（映序秩序 + Apple HIG 原则，本项目化） ==============================
+   借鉴的是机制不是皮：令牌统一（gap/radius/动效）、层级靠字号字重留白、界面退让壁纸、
+   一个强调色克制使用；保留本项目实际：alpha 0 氛围、多色递进、数据密度、SQL 日志叙事。 */
+
+html.theme-glass {
+  --gap: 20px;
+  --radius-card: 18px;
+  --radius-inner: 12px;
+  --radius-control: 10px;
+  --radius-chip: 8px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 0.17s;
+  /* 光晕再收：四向细描边降到 .6、去掉 3px 垫底，字不再发双影 */
+  --halo-light:
+    calc(var(--halo) * 1px) 0 0 rgba(255, 252, 248, calc(var(--halo) * 0.6)),
+    calc(var(--halo) * -1px) 0 0 rgba(255, 252, 248, calc(var(--halo) * 0.6)),
+    0 calc(var(--halo) * 1px) 0 rgba(255, 252, 248, calc(var(--halo) * 0.6)),
+    0 calc(var(--halo) * -1px) 0 rgba(255, 252, 248, calc(var(--halo) * 0.6));
+}
+
+/* 统一动效语言：所有交互 .17s 同一曲线，按压有即时反馈 */
+html.theme-glass :is(a, button, .btn, .form-control, .form-select, .page-link, summary) {
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+html.theme-glass .btn:active:not(:disabled),
+html.theme-glass .page-link:active {
+  transform: translateY(1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-glass *, html.theme-glass *::before, html.theme-glass *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* —— 侧栏秩序：纵向菜单、40px 行高、图标降饱和 —— */
+html.theme-glass .sidebar > .nav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  padding: 2px 6px 10px 2px;
+}
+html.theme-glass .sidebar .logo { min-height: 104px; }
+html.theme-glass .sidebar .logo .logo-lockup { width: min(196px, 100%); }
+html.theme-glass .sidebar .navTitle {
+  padding: 20px 12px 7px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+html.theme-glass .sidebar .headerLink > a,
+html.theme-glass .sidebar .headerLink > div a {
+  min-height: 40px;
+  margin: 1px 0;
+  padding: 7px 12px;
+  gap: 11px;
+  font-size: 13.5px;
+  border-radius: var(--radius-control);
+}
+html.theme-glass .sidebar .headerLink .icon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-content: center;
+  font-size: 15px;
+  background: color-mix(in srgb, var(--nav-tone, #e88a68) calc(10% + var(--halo) * 14%), transparent) !important;
+}
+html.theme-glass .sidebar .headerLink > a:hover,
+html.theme-glass .sidebar .headerLink > div a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+html.theme-glass .sidebar {
+  background:
+    linear-gradient(180deg, rgba(20, 16, 14, calc(var(--glass-alpha) * 0.34 + var(--halo) * 0.12)), rgba(20, 16, 14, 0) 320px),
+    linear-gradient(90deg, rgba(24, 18, 16, calc(var(--glass-alpha) * 0.52 + var(--halo) * 0.24)), rgba(24, 18, 16, calc(var(--glass-alpha) * 0.22 + var(--halo) * 0.07))) !important;
+}
+
+/* —— 页标题层级：29px 标题 + 独立副行，层级靠大小明度 —— */
+html.theme-glass .content { padding: 22px 28px 52px; }
+html.theme-glass .page-title {
+  margin: 2px 0 22px;
+  font-size: 29px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+html.theme-glass .page-title small,
+html.theme-glass .page-title span {
+  display: block;
+  margin: 5px 0 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+html.theme-glass .content-breadcrumb {
+  margin-bottom: 10px;
+  background: rgba(24, 20, 18, calc(var(--glass-alpha) * 0.3 + var(--halo) * 0.3));
+  font-size: 12px;
+}
+html.theme-glass .app-header.navbar {
+  border-bottom-color: rgba(255, 255, 255, calc(0.07 + var(--halo) * 0.1)) !important;
+}
+
+/* —— 卡片：连续圆角、单层发丝边 + 暖影深度，标题去模板腔 —— */
+html.theme-glass .widget:not(.theme-helper-content) {
+  border-radius: var(--radius-card) !important;
+  border-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.4)) !important;
+  box-shadow:
+    0 12px 32px rgba(60, 40, 25, calc(var(--glass-alpha) * 0.16 + var(--halo) * 0.1)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-alpha) * 0.4 + var(--halo) * 0.28)) !important;
+  margin-bottom: var(--gap);
+}
+html.theme-glass .widget:not(.theme-helper-content):hover {
+  border-color: rgba(255, 255, 255, calc(var(--glass-alpha) * 0.65 + var(--halo) * 0.52)) !important;
+  box-shadow:
+    0 16px 38px rgba(60, 40, 25, calc(var(--glass-alpha) * 0.2 + var(--halo) * 0.13)),
+    inset 0 1px 0 rgba(255, 255, 255, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.36)) !important;
+}
+/* 修粘性表头盖卡标题：Widget header 负 margin 把 body 拉进标题区 */
+html.theme-glass .widget:not(.theme-helper-content) > header {
+  margin-bottom: 0 !important;
+  padding-bottom: 12px;
+}
+html.theme-glass .widget:not(.theme-helper-content) > header .title,
+html.theme-glass .widget:not(.theme-helper-content) > header h5 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding-left: 11px;
+}
+html.theme-glass .widget:not(.theme-helper-content) > header .title::before,
+html.theme-glass .widget:not(.theme-helper-content) > header h5::before {
+  width: 3px;
+  height: 0.92em;
+}
+html.theme-glass .widget > header :is(.fw-semi-bold, .fw-bold) { font-weight: 600 !important; }
+/* 关闭 × 是模板残留：隐藏，折叠保留但弱化 */
+html.theme-glass .widget > .widget-controls a:has(.la-remove),
+html.theme-glass .widget > .widgetControls a:has(.la-remove) { display: none !important; }
+html.theme-glass .widget > .widget-controls a,
+html.theme-glass .widget > .widgetControls a {
+  width: 28px; height: 28px;
+  display: inline-grid; place-content: center;
+  opacity: 0.55;
+}
+html.theme-glass .widget > .widget-controls a:hover,
+html.theme-glass .widget > .widgetControls a:hover {
+  opacity: 1;
+  background: rgba(232, 138, 104, 0.22) !important;
+  color: #a44a2e !important;
+  border-radius: 50%;
+}
+/* 行间距统一 gap 令牌 */
+html.theme-glass .dashboard-page .row { --bs-gutter-x: var(--gap); --bs-gutter-y: 0; }
+html.theme-glass .dashboard-page .mt-xlg { margin-top: 0 !important; }
+
+/* —— 表格：无衬线表头、字重分层、末行无边、暖悬停 —— */
+html.theme-glass .table thead th {
+  font-family: var(--mac-font) !important;
+  font-size: 12px !important;
+  font-weight: 550 !important;
+  letter-spacing: 0.05em !important;
+  color: rgba(60, 48, 40, 0.82) !important;
+  padding-block: 10px;
+  background: linear-gradient(180deg,
+    rgba(255, 226, 205, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.34)),
+    rgba(255, 240, 228, calc(var(--glass-alpha) * 0.3 + var(--halo) * 0.24))) !important;
+}
+html.theme-glass .table td {
+  font-size: 13.5px;
+  font-weight: 500;
+  padding-block: 12px;
+  padding-inline: 10px;
+}
+html.theme-glass .table tbody tr:last-child > * { border-bottom: none; }
+html.theme-glass .table tbody tr:hover {
+  background: rgba(232, 138, 104, calc(0.06 + var(--halo) * 0.09));
+}
+html.theme-glass .table .num,
+html.theme-glass .table td.num,
+html.theme-glass .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+/* 表格不再内嵌滚动陷阱：整页一次滚动（任务页长表除外由页面类控制） */
+html.theme-glass .widget .table-responsive { max-height: none; }
+
+/* 徽章类名别名（BootstrapVueNext 输出 text-bg-*，旧规则全失效） */
+html.theme-glass .badge {
+  font-family: var(--mac-font) !important;
+  font-size: 12px;
+  font-weight: 550;
+  padding: 4px 9px;
+  border-radius: 7px;
+  letter-spacing: 0.02em;
+}
+html.theme-glass .badge:is(.bg-info, .text-bg-info) {
+  color: #7a4d12 !important;
+  background: linear-gradient(135deg, rgba(232,169,78,calc(.42 + var(--halo)*.3)), rgba(232,169,78,calc(.24 + var(--halo)*.3))) !important;
+}
+html.theme-glass .badge:is(.bg-primary, .text-bg-primary) {
+  color: #8a3b26 !important;
+  background: linear-gradient(135deg, rgba(232,138,104,calc(.45 + var(--halo)*.3)), rgba(217,111,78,calc(.26 + var(--halo)*.3))) !important;
+}
+html.theme-glass .badge:is(.bg-success, .text-bg-success) {
+  color: #1d6b4a !important;
+  background: rgba(79, 178, 134, calc(0.2 + var(--halo) * 0.32)) !important;
+}
+html.theme-glass .badge:is(.bg-warning, .text-bg-warning) {
+  color: #7a5510 !important;
+  background: rgba(232, 169, 78, calc(0.24 + var(--halo) * 0.32)) !important;
+}
+html.theme-glass .badge:is(.bg-danger, .text-bg-danger) {
+  color: #9c3049 !important;
+  background: rgba(217, 95, 110, calc(0.16 + var(--halo) * 0.3)) !important;
+}
+html.theme-glass .badge:is(.bg-secondary, .text-bg-secondary) {
+  color: rgba(60, 48, 40, 0.85) !important;
+  background: rgba(255, 251, 247, calc(0.14 + var(--halo) * 0.52)) !important;
+}
+html.theme-glass .progress-bar:is(.bg-success, .text-bg-success) {
+  background: linear-gradient(90deg, #63c49a, #1f9d8f);
+}
+html.theme-glass .progress-bar:is(.bg-info, .text-bg-info) {
+  background: linear-gradient(90deg, #4fc3d4, #1593ad);
+}
+html.theme-glass .progress { height: 6px; border-radius: 999px; }
+
+/* —— 控件刻度：高 36、圆角 10、暖白实底下限、单层焦点环 —— */
+html.theme-glass .widget .form-control,
+html.theme-glass .widget .form-select {
+  min-height: 36px;
+  border-radius: var(--radius-control);
+  font-size: 13.5px;
+  background-color: rgba(255, 250, 244, calc(var(--glass-alpha) * 0.62 + var(--halo) * 0.6)) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+}
+html.theme-glass .widget .form-control::placeholder { color: rgba(60, 48, 40, 0.42); }
+html.theme-glass .widget :is(.form-control, .form-select):focus {
+  border-color: rgba(217, 111, 78, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(232, 138, 104, 0.28) !important;
+  outline: none;
+}
+html.theme-glass .btn {
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 550;
+  padding: 8px 16px;
+}
+html.theme-glass .btn-sm { padding: 5px 12px; font-size: 12.5px; border-radius: 9px; }
+html.theme-glass .btn-primary { font-weight: 600; }
+html.theme-glass .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+html.theme-glass .btn:disabled { opacity: 0.55; box-shadow: none !important; }
+html.theme-glass .form-check-input { width: 16px; height: 16px; margin-top: 0.18em; }
+html.theme-glass :focus-visible { outline-offset: 2px; }
+html.theme-glass .widget :is(.btn, .form-control, .form-select):focus-visible { outline: none; }
+
+/* 分页刻度 */
+html.theme-glass .pagination { gap: 6px; }
+html.theme-glass .pagination .page-link {
+  min-width: 32px; height: 32px;
+  display: inline-grid; place-content: center;
+  padding: 0 8px;
+  border-radius: 9px;
+  font-size: 13px;
+  background: rgba(255, 251, 247, calc(var(--glass-alpha) * 0.5 + var(--halo) * 0.58));
+}
+html.theme-glass .pagination .page-item.disabled .page-link { opacity: 0.45; }
+
+/* —— SQL 片段条安静化：出处标注而非内容，展开为暖深玻璃 + 高亮 —— */
+html.theme-glass .widget .sql-snippet {
+  border-radius: var(--radius-inner);
+  margin-top: 14px;
+}
+html.theme-glass .widget .sql-snippet summary {
+  min-height: 34px;
+  font-size: 12.5px;
+  background: linear-gradient(90deg,
+    rgba(255, 232, 214, calc(var(--glass-alpha) * 0.45 + var(--halo) * 0.42)),
+    rgba(255, 251, 247, calc(var(--glass-alpha) * 0.26 + var(--halo) * 0.34))) !important;
+}
+html.theme-glass .widget .sql-snippet pre {
+  background: rgba(38, 29, 24, 0.86) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  color: #f3e7da !important;
+  font-size: 12px;
+  line-height: 1.65;
+  padding: 14px 16px;
+  border-radius: 0 0 var(--radius-inner) var(--radius-inner);
+  text-shadow: none;
+}
+
+/* 空状态 */
+html.theme-glass .empty-state {
+  text-align: center;
+  padding: 34px 16px;
+  color: var(--card-ink-dim);
+  font-size: 13.5px;
+}
+html.theme-glass .empty-state .empty-icon {
+  font-size: 30px;
+  color: rgba(217, 111, 78, 0.55);
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* 资源筛选下拉实底 + 计数徽章语义 */
+html.theme-glass .resource-filter-menu {
+  background: rgba(38, 30, 26, 0.93) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  min-width: min(340px, calc(100vw - 24px));
+}
+html.theme-glass .app-header .count-badge.is-zero {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* 主题面板：恒定暖深罩打底，浮层不跟随 alpha 0 */
+html.theme-glass .theme-helper-content {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 40%),
+    linear-gradient(rgba(38, 28, 22, 0.78), rgba(38, 28, 22, 0.84)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+}
+html.theme-glass .theme-helper .theme-helper-spinner { animation: none; }
+
+/* 滚动条统一 */
+html.theme-glass ::-webkit-scrollbar { width: 8px; height: 8px; }
+html.theme-glass ::-webkit-scrollbar-thumb {
+  background: rgba(255, 230, 214, 0.32);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 8px;
+}
+html.theme-glass ::-webkit-scrollbar-thumb:hover {
+  background: rgba(232, 178, 150, 0.55);
+  background-clip: content-box;
+}
+
+/* 移动端：抽屉实底浮层、内容留白、触摸热区 */
+@media (max-width: 767.98px) {
+  html.theme-glass .content { padding: 16px 14px 44px; }
+  html.theme-glass .page-title { font-size: 25px; }
+  html.theme-glass .sidebar {
+    background: linear-gradient(180deg, rgba(34, 26, 22, 0.92), rgba(28, 21, 18, 0.94)) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  html.theme-glass .btn { min-height: 40px; }
+  html.theme-glass .btn-sm { min-height: 36px; }
+  html.theme-glass .widget .form-control,
+  html.theme-glass .widget .form-select { min-height: 42px; font-size: 14px; }
+}

@@ -21,7 +21,7 @@
         xs="12"
       >
         <div
-          class="pb-xlg h-100 kpi-card"
+          class="h-100 kpi-card"
           :class="`kpi-card--${card.kind}`"
         >
           <Widget
@@ -31,35 +31,8 @@
             <div class="kpi-inner">
               <div class="kpi-top">
                 <h2 class="stat-value">{{ card.display }}</h2>
-                <svg
-                  v-if="card.kind === 'bars'"
-                  class="kpi-spark"
-                  viewBox="0 0 132 46"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M8 15H64L118 33"
-                    fill="none"
-                    stroke="rgba(34,38,44,0.28)"
-                    stroke-width="2"
-                  />
-                  <circle
-                    cx="8"
-                    cy="15"
-                    r="6"
-                    fill="#ffffff"
-                    stroke="rgba(34,38,44,0.3)"
-                    stroke-width="1.4"
-                  />
-                  <circle
-                    cx="118"
-                    cy="33"
-                    r="5.5"
-                    fill="#25c6da"
-                  />
-                </svg>
                 <i
-                  v-else-if="card.kind === 'area'"
+                  v-if="card.kind === 'area'"
                   class="la la-heart kpi-heart"
                 />
               </div>
@@ -78,7 +51,7 @@
               </div>
 
               <svg
-                v-else-if="card.kind === 'area'"
+                v-if="card.kind === 'area'"
                 class="kpi-area"
                 viewBox="0 0 200 70"
                 preserveAspectRatio="none"
@@ -240,16 +213,13 @@
       <!-- 热度趋势 -->
       <BCol xs="12">
         <Widget
-          title="<h5>热度 <span class='fw-semi-bold'>趋势</span></h5>"
+          title="<h5>热度趋势</h5>"
           custom-header
-          close
           collapse
         >
           <div class="d-flex align-items-center justify-content-between mb-3 gap-2 flex-wrap">
             <span class="text-muted small">
-              跟随右上角「资源筛选」：选中 {{ trendResources.length }} 个资源，各画一条热度曲线 ·
-              {{ granularity === 'day' ? '最近 30 天 · 数据来源 stats_daily（存储过程 + Event 每日 01:00 刷新）'
-                                   : '最近 48 小时 · 数据来源 comment 表按小时聚合' }}
+              选中 {{ trendResources.length }} 个资源 · {{ granularity === 'day' ? '最近 30 天' : '最近 48 小时' }}
             </span>
             <div
               class="btn-group btn-group-sm"
@@ -277,7 +247,7 @@
           <VChart
             :option="trendOption"
             autoresize
-            style="height: 480px"
+            style="height: 380px"
           />
           <SqlSnippet
             class="mt-3"
@@ -298,14 +268,13 @@
       >
         <Widget
           class="w-100 h-100 mb-0"
-          title="<h5>点赞总量 <span class='fw-semi-bold'>构成</span></h5>"
+          title="<h5>点赞构成</h5>"
           custom-header
-          close
         >
           <VChart
             :option="donutOption"
             autoresize
-            style="height: 340px"
+            style="height: 316px"
           />
         </Widget>
       </BCol>
@@ -318,8 +287,7 @@
       >
         <Widget
           class="w-100 h-100 mb-0"
-          title="<h5>资源 <span class='fw-semi-bold'>热度榜</span></h5>"
-          body-class="widget-table-overflow"
+          title="<h5>资源热度榜</h5>"
           custom-header
         >
           <div class="table-responsive">
@@ -328,10 +296,10 @@
                 <tr class="text-muted">
                   <th>资源</th>
                   <th>类型</th>
-                  <th>评论量</th>
-                  <th>点赞总量</th>
+                  <th class="num">评论量</th>
+                  <th class="num">点赞总量</th>
                   <th>正面占比</th>
-                  <th>热度指数</th>
+                  <th class="num">热度指数</th>
                 </tr>
               </thead>
               <tbody>
@@ -340,15 +308,15 @@
                   :key="row.thread_id"
                 >
                   <td class="fw-semi-bold">
-                    {{ row.name }}
+                    <span class="res-dot" :style="{ background: resourceColor(row.thread_id) }" />{{ row.name }}
                   </td>
                   <td>
                     <BBadge :variant="row.resource_type === 'playlist' ? 'info' : 'primary'">
                       {{ row.resource_type === 'playlist' ? '歌单' : '歌曲' }}
                     </BBadge>
                   </td>
-                  <td>{{ row.comment_count }}</td>
-                  <td>{{ row.liked_total.toLocaleString() }}</td>
+                  <td class="num">{{ row.comment_count.toLocaleString() }}</td>
+                  <td class="num">{{ row.liked_total.toLocaleString() }}</td>
                   <td style="min-width: 120px">
                     <div
                       class="pos-bar"
@@ -362,23 +330,23 @@
                         :style="{ width: Math.round(row.pos_ratio * 100) + '%', background: posGradient(row.pos_ratio) }"
                       />
                     </div>
-                    <small class="text-muted">{{ (row.pos_ratio * 100).toFixed(1) }}%</small>
+                    <small class="text-muted pos-pct">{{ (row.pos_ratio * 100).toFixed(1) }}%</small>
                   </td>
-                  <td>
-                    <span class="fw-semi-bold">{{ row.heat_score }}</span>
+                  <td class="num">
+                    <span class="fw-semi-bold">{{ Number(row.heat_score).toFixed(2) }}</span>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
           <SqlSnippet
-            class="m-3 mb-2"
+            class="mt-3"
             :sql="overviewSql"
             op="SELECT"
             label="查询 —— 总览榜单（/api/overview）"
           />
           <SqlSnippet
-            class="m-3 mt-0"
+            class="mt-2"
             :sql="viewDefSql"
             op="VIEW"
             label="视图定义 —— v_resource_overview 资源聚合"
@@ -419,10 +387,10 @@ const displayedRows = computed(() =>
 const statCards = computed(() => [
   // 1227 完整版四卡：kind 决定卡内可视化（bars 迷你柱 / area 面积折线 / net 头像网络 / slider 区间滑杆）
   // 指标均来自仓库版 /api/overview 的 summary；原「采集总量」由「平均情感分」替代（summary.avg_sentiment）
-  { title: '评论总量', display: String(summary.value.total_comments), kind: 'bars', sub: `${summary.value.fresh_resources} 个资源新鲜`, subLabel: 'TTL < 24h' },
-  { title: '点赞总量', display: summary.value.total_likes.toLocaleString(), kind: 'area', sub: `${summary.value.stale_resources} 个资源待重采`, subLabel: 'TTL 过期' },
-  { title: '收录用户', display: String(summary.value.total_users), kind: 'net', sub: '昵称脱敏入库', subLabel: 'user 表' },
-  { title: '平均情感分', display: Number(summary.value.avg_sentiment ?? 0).toFixed(2), kind: 'slider', sub: '词典 + 规则打标', subLabel: '[-1, 1]' },
+  { title: '评论总量', display: summary.value.total_comments.toLocaleString(), kind: 'bars', sub: `${summary.value.fresh_resources} 个资源新鲜`, subLabel: '近一天有更新' },
+  { title: '点赞总量', display: summary.value.total_likes.toLocaleString(), kind: 'area', sub: `${summary.value.stale_resources} 个资源待重采`, subLabel: '等待重新采集' },
+  { title: '收录用户', display: summary.value.total_users.toLocaleString(), kind: 'net', sub: '昵称脱敏入库', subLabel: '隐私保护' },
+  { title: '平均情感分', display: Number(summary.value.avg_sentiment ?? 0).toFixed(2), kind: 'slider', sub: '词典 + 规则打标', subLabel: '−1 负面 ～ +1 正面' },
 ])
 
 /** 卡一迷你柱：聚合已拉取的趋势数据，最近 9 天每日新增评论（全部资源合计） */
@@ -436,7 +404,7 @@ const commentBars = computed(() => {
   const avg = values.reduce((sum, v) => sum + v, 0) / values.length
   return values.map((v) => ({
     h: Math.max(14, Math.round((v / max) * 100)),
-    color: v === max ? '#1593ad' : (v >= avg ? '#25c6da' : 'rgba(90, 140, 160, 0.35)'),
+    color: v === max ? '#12809a' : (v >= avg ? '#25c6da' : 'rgba(37, 198, 218, 0.42)'),
   }))
 })
 
@@ -446,14 +414,14 @@ const likeAreaPoints = computed(() => {
   const cum: number[] = [0]
   sorted.forEach((v) => cum.push(cum[cum.length - 1] + v))
   const total = cum[cum.length - 1] || 1
-  const stepX = 200 / Math.max(cum.length - 1, 1)
+  const stepX = 192 / Math.max(cum.length - 1, 1)
   return cum.map((v, i) => ({
-    x: +(i * stepX).toFixed(1),
+    x: +(4 + i * stepX).toFixed(1),
     y: +(62 - (v / total) * 54).toFixed(1),
   }))
 })
 const likeAreaLine = computed(() => likeAreaPoints.value.map((pt, i) => `${i ? 'L' : 'M'}${pt.x} ${pt.y}`).join(' '))
-const likeAreaFill = computed(() => `${likeAreaLine.value} L200 70 L0 70 Z`)
+const likeAreaFill = computed(() => `${likeAreaLine.value} L196 70 L4 70 Z`)
 const likeAreaDots = computed(() => likeAreaPoints.value.filter((_, i) => i > 0))
 
 /** 卡四滑杆：情感分 [-1,1] 映射到 0~100% */
@@ -501,22 +469,24 @@ const trendOption = computed(() => {
   const ids = Object.keys(trendMap.value)
   const dates = ids.length ? trendMap.value[ids[0]].dates : []
   return {
-    tooltip: { trigger: 'axis', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
+    tooltip: { trigger: 'axis', padding: [10, 14], borderWidth: 1, backgroundColor: 'rgba(255,251,247,0.96)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35', fontSize: 12.5 }, extraCssText: 'border-radius:12px;box-shadow:0 12px 32px rgba(60,40,25,.18);', formatter: (ps: any[]) => { const d = ps[0]?.axisValue ?? ''; const lines = [...ps].sort((a, b) => b.value - a.value).map((x) => `${x.marker}${x.seriesName} <b>${Number(x.value).toFixed(2)}</b>`).join('<br/>'); return `${d}<br/>${lines}` } },
     // 图例与坐标轴文字白色，适配深色玻璃卡片
-    legend: { type: 'scroll', top: 0, textStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 } },
-    grid: { left: 48, right: 56, top: 48, bottom: 32 },
+    legend: { type: 'scroll', top: 0, left: 44, itemGap: 18, icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 } },
+    grid: { left: 44, right: 28, top: 44, bottom: 30 },
     xAxis: {
       type: 'category',
       data: dates,
-      axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
+      axisLabel: { color: '#1f232b', fontWeight: 550, fontSize: 12, interval: 3, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+      axisLine: { show: false }, axisTick: { show: false },
     },
     yAxis: [
       {
         type: 'value',
         name: '热度指数',
-        axisLabel: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
-        nameTextStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
-        splitLine: { lineStyle: { color: 'rgba(90,70,55,0.3)' } },
+        axisLabel: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+        nameTextStyle: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
+        min: (v: { min: number }) => Math.max(0, Math.floor(v.min - 1.5)),
+        splitLine: { lineStyle: { color: 'rgba(90,70,55,0.16)' } },
       },
     ],
     series: ids.map((id) => ({
@@ -525,29 +495,33 @@ const trendOption = computed(() => {
       smooth: true,
       data: trendMap.value[id].heat,
       itemStyle: { color: resourceColor(id), borderColor: '#fff', borderWidth: 1 },
-      lineStyle: { width: 2.6, shadowColor: resourceColor(id), shadowBlur: 6, shadowOffsetY: 2 },
-      areaStyle: { color: resourceColor(id), opacity: 0.07 },
+      lineStyle: { width: 2.2 },
+      areaStyle: { color: resourceColor(id), opacity: 0.045 },
+      showSymbol: false,
       symbol: 'circle',
-      symbolSize: 5,
+      symbolSize: 6,
+      emphasis: { focus: 'series' },
     })),
   }
 })
 
 const donutOption = computed(() => ({
-  tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)', backgroundColor: 'rgba(255,251,247,0.94)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35' } },
+  title: { text: summary.value.total_likes.toLocaleString(), subtext: '点赞总量', left: 'center', top: '36%', textStyle: { color: '#2a211c', fontSize: 21, fontWeight: 700, textBorderColor: 'rgba(255,252,248,0.8)', textBorderWidth: 1.25 }, subtextStyle: { color: 'rgba(60,48,40,0.78)', fontSize: 12, textBorderColor: 'rgba(255,252,248,0.8)', textBorderWidth: 1 } },
+  tooltip: { trigger: 'item', formatter: (x: any) => `${x.name}<br/><b>${Number(x.value).toLocaleString()}</b> 点赞 · ${x.percent}%`, padding: [10, 14], backgroundColor: 'rgba(255,251,247,0.96)', borderColor: 'rgba(201,144,110,0.35)', textStyle: { color: '#2a2e35', fontSize: 12.5 }, extraCssText: 'border-radius:12px;box-shadow:0 12px 32px rgba(60,40,25,.18);' },
   // 图例 ≤8 个直接平铺全显示，超过 8 个才启用翻页式图例；文字白色适配深色玻璃卡
   legend: {
-    bottom: 0,
+    bottom: 0, itemGap: 16, icon: 'circle', itemWidth: 9, itemHeight: 9,
+    formatter: (name: string) => { const r = displayedRows.value.find((x) => x.name === name); const total = displayedRows.value.reduce((a, x) => a + x.liked_total, 0) || 1; return r ? `${name} ${Math.round((r.liked_total / total) * 100)}%` : name },
     type: displayedRows.value.length > 8 ? 'scroll' : 'plain',
-    textStyle: { color: '#1f232b', fontWeight: 600, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
+    textStyle: { color: '#1f232b', fontWeight: 550, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 1.25 },
   },
   series: [{
     type: 'pie',
-    radius: ['40%', '62%'],
-    center: ['50%', '42%'],
+    radius: ['47%', '66%'],
+    center: ['50%', '43%'],
     label: { show: false },
     emphasis: { scaleSize: 6, itemStyle: { shadowBlur: 16, shadowColor: 'rgba(120,70,40,0.35)' } },
-    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total, itemStyle: { color: resourceColor(r.thread_id), borderColor: 'rgba(255,255,255,0.8)', borderWidth: 2.5, borderRadius: 6 } })),
+    data: displayedRows.value.map((r) => ({ name: r.name, value: r.liked_total, itemStyle: { color: resourceColor(r.thread_id), borderColor: 'rgba(255,255,255,0.65)', borderWidth: 1.5, borderRadius: 6 } })),
   }],
 }))
 
@@ -617,8 +591,8 @@ watch(granularity, fetchTrends)
 
 <style scoped>
 /* 1227 完整版四张 KPI 卡：迷你柱 / 面积折线 / 头像网络 / 区间滑杆 */
-.kpi-card { min-height: 300px; }
-.kpi-card :deep(.widget) { min-height: 300px; display: flex; flex-direction: column; }
+.kpi-card { min-height: 264px; }
+.kpi-card :deep(.widget) { min-height: 264px; display: flex; flex-direction: column; }
 .kpi-card :deep(.widget-body) { flex: 1 1 auto; display: flex; flex-direction: column; padding-top: 6px; padding-bottom: 6px; }
 .kpi-inner { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
 .kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -628,7 +602,7 @@ watch(granularity, fetchTrends)
   line-height: 1.04;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
-  background: linear-gradient(178deg, #4ed6e4 0%, #25c6da 44%, #1593ad 100%);
+  background: linear-gradient(178deg, #35c2d6 0%, #1aa8bf 48%, #12809a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -638,33 +612,24 @@ watch(granularity, fetchTrends)
   white-space: nowrap;
 }
 .kpi-spark { flex: 0 0 auto; width: 76px; height: 28px; margin-top: 6px; }
-.kpi-heart { flex: 0 0 auto; margin-top: 10px; font-size: 1.55rem; line-height: 1; color: #e05a6d; text-shadow: 0 2px 10px rgba(224, 90, 109, 0.35); }
+.kpi-heart { flex: 0 0 auto; margin-top: 10px; font-size: 1.45rem; line-height: 1; color: #e88a68; text-shadow: 0 2px 10px rgba(232, 138, 104, 0.35); }
 .kpi-bars { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 5px; min-height: 70px; padding: 4px 2px 3px; border-bottom: 1px solid rgba(90, 70, 55, calc(0.25 + var(--halo, 0) * 0.35)); }
-.kpi-bars i { flex: 1 1 0; min-width: 0; border-radius: 2px 2px 0 0; transition: height 0.35s ease; box-shadow: inset 0 0 0 1px rgba(255,255,255,calc(var(--halo, 0) * 0.55)); filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.45))); }
+.kpi-bars i { flex: 1 1 0; min-width: 0; border-radius: 3px 3px 0 0; transition: height 0.35s var(--ease, ease); box-shadow: inset 0 0 0 1px rgba(255,255,255,calc(var(--halo, 0) * 0.55)); filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.45))); }
 .kpi-area { flex: 1 1 auto; width: 100%; min-height: 70px; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.5))); }
 .kpi-net { flex: 1 1 auto; width: 100%; min-height: 74px; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.5))); }
 .kpi-slider { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 9px; min-height: 70px; }
 .kpi-slider-scale { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 600; color: rgba(44, 37, 30, calc(0.66 + var(--halo, 0) * 0.34)); }
 .kpi-track { position: relative; height: 10px; border-radius: 999px; background: rgba(120, 105, 92, calc(0.32 + var(--halo, 0) * 0.3)); box-shadow: inset 0 1px 2px rgba(90,60,40,0.18), 0 0 0 1px rgba(255,255,255,calc(var(--halo, 0) * 0.5)); }
 .kpi-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #25c6da, #1f9d8f); }
-.kpi-knob { position: absolute; top: 50%; width: 18px; height: 18px; margin-left: -9px; transform: translateY(-50%); border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.05); }
+.kpi-knob { position: absolute; top: 50%; width: 18px; height: 18px; margin-left: -9px; transform: translateY(-50%); border-radius: 50%; background: #fff; border: 1.5px solid rgba(31,157,143,0.55); box-shadow: 0 1px 5px rgba(0,0,0,0.25); }
 .kpi-sub { margin-top: auto; }
 .kpi-card .stat-sub { font-size: 1rem; }
-/* 第四卡亮面白卡（1227 设计稿）：文字数字走深色；透明度拉低时由 _glass 的 --glass-alpha 统一接管卡面 */
-.kpi-card--slider :deep(.widget) {
-  background: linear-gradient(180deg, rgba(255,255,255,0.97), rgba(242,240,238,0.95)) !important;
-  border-color: rgba(255,255,255,0.95) !important;
-}
-.kpi-card--slider :deep(.widget) .title,
-.kpi-card--slider :deep(.widget) .title * { color: #17171b !important; }
-.dashboard-page .kpi-card--slider :deep(.widget-body) h2.stat-value { background: none; -webkit-text-fill-color: #1f9d8f; color: #177a6e; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.9))) drop-shadow(0 0 calc(var(--halo, 0) * 4px) rgba(255,255,255,calc(var(--halo, 0) * 0.4))); }
-.kpi-card--slider :deep(.widget) .stat-sub { color: #2a2a30 !important; }
-.kpi-card--slider :deep(.widget) .text-muted,
-.kpi-card--slider :deep(.widget) .text-muted small { color: rgba(48,44,42,calc(0.7 + var(--halo, 0) * 0.3)) !important; }
 /* 四卡数字各有色调（蓝/桃/紫/青），红色只保留爱心小点缀 */
 .dashboard-page .kpi-card--area :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #f4b183 0%, #e88a68 48%, #d96f4e 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.9))) drop-shadow(0 0 calc(var(--halo, 0) * 4px) rgba(255,255,255,calc(var(--halo, 0) * 0.4))) drop-shadow(0 2px 12px rgba(217, 111, 78, 0.3)); }
-.dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #cdb2e8 0%, #b08fc4 48%, #8a6fb8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.9))) drop-shadow(0 0 calc(var(--halo, 0) * 4px) rgba(255,255,255,calc(var(--halo, 0) * 0.4))) drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
+.dashboard-page .kpi-card--net :deep(.widget-body) h2.stat-value { background: linear-gradient(178deg, #b79bd6 0%, #9a7cc0 48%, #7d5fa8 100%); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 calc(var(--halo, 0) * 1px) rgba(255,255,255,calc(var(--halo, 0) * 0.9))) drop-shadow(0 0 calc(var(--halo, 0) * 4px) rgba(255,255,255,calc(var(--halo, 0) * 0.4))) drop-shadow(0 2px 12px rgba(138, 111, 184, 0.3)); }
 @media (prefers-reduced-motion: reduce) { .kpi-bars i { transition: none; } }
-.pos-bar { height: 6px; border-radius: 999px; background: rgba(120,90,70,0.16); box-shadow: inset 0 1px 2px rgba(90,60,40,0.14); overflow: hidden; }
+.res-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75); vertical-align: 1px; }
+.pos-pct { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.pos-bar { height: 5px; border-radius: 999px; background: rgba(120,90,70,0.16); box-shadow: inset 0 1px 2px rgba(90,60,40,0.14); overflow: hidden; }
 .pos-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
 </style>

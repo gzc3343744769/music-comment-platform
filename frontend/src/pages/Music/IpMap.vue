@@ -7,34 +7,35 @@
       <div class="split-left">
         <Widget
           class="h-100"
-          title="<h5>评论 <span class='fw-semi-bold'>来源省份</span></h5>"
+          title="<h5>评论来源省份</h5>"
           custom-header
-          close
         >
           <div
             ref="chartdiv"
             class="ip-map"
           />
-          <div class="text-muted small mt-2 px-2">
-            数据范围：{{ scopeText }}（在右上角「资源筛选」中勾选歌单 / 歌曲）
+          <div class="map-foot">
+            <span class="map-legend" aria-hidden="true">
+              <span>少</span><i class="legend-bar" /><span>多</span>
+              <span class="legend-max">最高 {{ topList[0]?.comment_count ?? 0 }} 条</span>
+            </span>
+            <span class="text-muted small">数据范围：{{ scopeText }}</span>
           </div>
         </Widget>
       </div>
       <div class="split-right">
         <Widget
           class="h-100"
-          title="<h5>Top 15 <span class='fw-semi-bold'>省份</span></h5>"
-          body-class="widget-table-overflow"
+          title="<h5>Top 15 省份</h5>"
           custom-header
-          close
         >
           <div class="table-responsive">
             <table class="table table-sm mb-0">
               <thead>
                 <tr class="text-muted">
                   <th>省份</th>
-                  <th>评论量</th>
-                  <th style="width: 40%">占比</th>
+                  <th class="num">评论量</th>
+                  <th style="width: 42%">占比</th>
                 </tr>
               </thead>
               <tbody>
@@ -48,9 +49,9 @@
                       :style="{ backgroundColor: rankColorLight(i, topList.length, 0.72), color: rankColorDark(i, topList.length) }"
                     >{{ i + 1 }}</span>{{ row.ip_location }}
                   </td>
-                  <td>{{ row.comment_count }}</td>
+                  <td class="num">{{ row.comment_count }}</td>
                   <td>
-                    <div
+                    <div class="share-cell"><div
                       class="rank-bar"
                       role="progressbar"
                       :aria-valuenow="pct(row)"
@@ -59,9 +60,9 @@
                     >
                       <div
                         class="rank-bar-fill"
-                        :style="{ width: pct(row) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, topList.length, 0.35)}, ${rankColor(i, topList.length)})` }"
+                        :style="{ width: pct(row) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, topList.length, 0.2)}, ${rankColor(i, topList.length)})` }"
                       />
-                    </div>
+                    </div><span class="share-num">{{ sharePct(row).toFixed(1) }}%</span></div>
                   </td>
                 </tr>
               </tbody>
@@ -72,11 +73,9 @@
     </div>
 
     <Widget
-      class="mt-xlg"
-          title="<h5>演唱会选址 <span class='fw-semi-bold'>潜力榜</span></h5>"
-          body-class="widget-table-overflow"
+      
+          title="<h5>演唱会选址潜力榜</h5>"
           custom-header
-          close
         >
           <div class="table-responsive">
             <table class="table table-sm mb-0">
@@ -86,7 +85,7 @@
                   <th>省份</th>
                   <th>建议城市</th>
                   <th>潜力指数</th>
-                  <th>评论量</th>
+                  <th class="num">评论量</th>
                 </tr>
               </thead>
               <tbody>
@@ -96,18 +95,22 @@
                 >
                   <tr
                     class="potential-row"
+                    :class="{ 'is-open': expandedProvinces.includes(row.ip_location) }"
+                    tabindex="0"
+                    :aria-expanded="expandedProvinces.includes(row.ip_location)"
                     :title="'点击展开 ' + row.ip_location + ' 的各资源评论量'"
                     @click="toggleProvince(row.ip_location)"
+                    @keydown.enter.prevent="toggleProvince(row.ip_location)"
+                    @keydown.space.prevent="toggleProvince(row.ip_location)"
                   >
                     <td class="fw-semi-bold">{{ i + 1 }}</td>
                     <td class="fw-semi-bold">
                       {{ row.ip_location }}
-                      <i :class="expandedProvinces.includes(row.ip_location) ? 'la la-angle-up' : 'la la-angle-down'" />
+                      <i class="chev la la-angle-down" />
                     </td>
                     <td>{{ cityOf(row.ip_location) }}</td>
                     <td>
-                      {{ row.score.toFixed(2) }}
-                      <div
+                      <div class="score-cell"><span class="score-num">{{ row.score.toFixed(2) }}</span><div
                         class="rank-bar"
                         role="progressbar"
                         :aria-valuenow="pctOfScore(row.score)"
@@ -116,11 +119,11 @@
                       >
                         <div
                           class="rank-bar-fill"
-                          :style="{ width: pctOfScore(row.score) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, potentialTop15.length, 0.35)}, ${rankColor(i, potentialTop15.length)})` }"
+                          :style="{ width: pctOfScore(row.score) + '%', background: `linear-gradient(90deg, ${rankColorLight(i, potentialTop15.length, 0.2)}, ${rankColor(i, potentialTop15.length)})` }"
                         />
-                      </div>
+                      </div></div>
                     </td>
-                    <td>{{ row.comment_count }}</td>
+                    <td class="num">{{ row.comment_count }}</td>
                   </tr>
                   <tr
                     v-if="expandedProvinces.includes(row.ip_location)"
@@ -169,18 +172,18 @@
               </tbody>
             </table>
           </div>
-          <div class="text-muted small px-2 mt-2">
-            潜力指数 = 0.4·LN(1+评论量) + 0.3·LN(1+点赞总量) + 0.3·正面占比（与热度指数同口径）；
+          <div class="text-muted small mt-2 formula-note">
+            潜力指数 = 0.4·ln(1+评论量) + 0.3·ln(1+点赞总量) + 0.3·正面占比（与热度指数同口径）·
             建议城市为省份对应的代表性举办地（属地数据仅到省级）
           </div>
           <SqlSnippet
-            class="m-3 mb-2"
+            class="mt-3"
             :sql="ipDistSql"
             op="SELECT"
             label="查询 —— 省份分布（/api/ip-dist，/api/concert-potential）"
           />
           <SqlSnippet
-            class="m-3 mt-0"
+            class="mt-2"
             :sql="ipViewSql"
             op="VIEW"
             label="视图定义 —— v_ip_distribution 省份聚合"
@@ -259,7 +262,9 @@ const potentialTop15 = computed(() =>
 const maxScore = computed(() => potentialTop15.value[0]?.score || 1)
 
 function pctOfScore(score: number): number {
-  return Math.round((score / maxScore.value) * 100)
+  const min = potentialTop15.value[potentialTop15.value.length - 1]?.score ?? 0
+  const span = Math.max(maxScore.value - min, 0.01)
+  return Math.round(18 + 82 * ((score - min) / span))
 }
 
 // 省份 → 建议演唱会举办城市
@@ -280,6 +285,12 @@ function cityOf(province: string): string {
 function pct(row: IpRow): number {
   const max = topList.value[0]?.comment_count || 1
   return Math.round((row.comment_count / max) * 100)
+}
+
+// 真实占比：该省评论量 / Top15 总量（条宽与数字同口径，标签诚实）
+function sharePct(row: IpRow): number {
+  const total = topList.value.reduce((a, r) => a + r.comment_count, 0) || 1
+  return (row.comment_count / total) * 100
 }
 
   // 中文名 → amcharts geodata 英文名
@@ -317,7 +328,7 @@ function renderMap() {
   const chart = root.container.children.push(
     am5map.MapChart.new(root, {
       projection: am5map.geoMercator(),
-      panX: 'rotateX',
+      panX: 'translateX',
       panY: 'translateY',
     }),
   )
@@ -330,17 +341,18 @@ function renderMap() {
 
   const maxVal = Math.max(...rows.value.map((r) => r.comment_count), 1)
   polygonSeries.mapPolygons.template.setAll({
-    tooltipText: '{name}: {value}',
-    // 浅灰玻璃卡上：无数据省份半透明白底、浅色描边，不再用深色描边压卡面
-    fill: am5.color('rgba(255, 255, 255, 0.35)'),
-    stroke: am5.color('rgba(255, 255, 255, 0.75)'),
-    strokeOpacity: 0.9,
-    strokeWidth: 0.8,
+    tooltipText: '{name}：{value} 条',
+    // alpha 0：无数据省份只留一层极淡暖白，壁纸透出来
+    fill: am5.color('rgba(255, 251, 247, 0.1)'),
+    stroke: am5.color('rgba(146, 84, 54, 0.35)'),
+    strokeOpacity: 1,
+    strokeWidth: 0.7,
     templateField: 'polygonSettings',
   })
   // 悬停高亮为主题桃色（借鉴映序行悬停点亮首列的反馈方式）
   polygonSeries.mapPolygons.template.states.create('hover', {
-    fill: am5.color('#e88a68'),
+    stroke: am5.color('#d96f4e'),
+    strokeWidth: 1.6,
   })
 
   // 数据绑定
@@ -349,21 +361,18 @@ function renderMap() {
     name: r.ip_location,
     value: r.comment_count,
     polygonSettings: {
-      fill: am5.color(colorFor(r.comment_count, maxVal)),
+      fill: am5.color(0xd96f4e),
+      fillOpacity: colorFor(r.comment_count, maxVal),
     },
   }))
   polygonSeries.data.setAll(data)
 
-  chart.appear(1000, 100)
+  chart.appear(600, 30)
 }
 
-function colorFor(v: number, max: number): string {
-  const t = Math.sqrt(v / max)
-  // 暖色色阶为核心：奶油 -> 桃橙 -> 陶土（深端收住不发红），与透明玻璃主题同源
-  const r = Math.round(248 - t * 72)
-  const g = Math.round(232 - t * 128)
-  const b = Math.round(214 - t * 140)
-  return `rgb(${r},${g},${b})`
+function colorFor(v: number, max: number): number {
+  // 透明度色阶：低值省壁纸透出，高值省桃色发光——地图不删壁纸
+  return 0.14 + Math.sqrt(v / max) * 0.6
 }
 
 function provinceId(englishName?: string): string | undefined {
@@ -429,6 +438,7 @@ function onWindowResize() {
 onMounted(async () => {
   window.addEventListener('resize', onWindowResize)
   filterStore.loadOptions()
+  renderMap()
   rows.value = await fetchRows()
   await fetchPotential()
   renderMap()
@@ -481,7 +491,7 @@ GROUP BY thread_id, ip_location;`
 .split-layout {
   display: flex;
   align-items: stretch;
-  gap: 16px;
+  gap: 20px;
 }
 
 .split-left {
@@ -521,8 +531,8 @@ GROUP BY thread_id, ip_location;`
   :deep(.table-sm) {
     th,
     td {
-      padding-top: 0.45rem;
-      padding-bottom: 0.45rem;
+      padding-top: 0.55rem;
+      padding-bottom: 0.55rem;
     }
   }
 }
@@ -541,9 +551,19 @@ GROUP BY thread_id, ip_location;`
   cursor: pointer;
 }
 
-.potential-row:hover {
-  background: rgba(57, 121, 246, 0.06);
-}
+.potential-row .chev { display: inline-block; transition: transform 0.17s var(--ease, ease); opacity: 0.55; font-size: 13px; }
+.potential-row.is-open .chev { transform: rotate(180deg); }
+.potential-row.is-open { box-shadow: inset 3px 0 0 #d96f4e; }
+.potential-row:focus-visible { outline: 2px solid rgba(232,138,104,0.8); outline-offset: -2px; }
+.share-cell, .score-cell { display: flex; align-items: center; gap: 10px; }
+.share-cell .rank-bar, .score-cell .rank-bar { flex: 1; min-width: 60px; }
+.share-num, .score-num { font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 600; min-width: 42px; }
+.score-num { min-width: 36px; }
+.map-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.map-legend { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 550; padding: 5px 11px; border-radius: 999px; background: rgba(255,251,247,calc(0.3 + var(--halo,0)*0.45)); border: 1px solid rgba(120,90,70,0.22); }
+.legend-bar { width: 84px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(217,111,78,0.16), rgba(217,111,78,0.78)); }
+.legend-max { opacity: 0.75; margin-left: 4px; }
+.formula-note { line-height: 1.7; max-width: 78ch; }
 
 .province-detail {
   // 与玻璃卡片同源：底色随「玻璃拟态透明度」滑块缩放 + 磨砂（0 = 全透压壁纸）
@@ -562,16 +582,16 @@ GROUP BY thread_id, ip_location;`
 .rank-chip {
   display: inline-grid;
   place-content: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   margin-right: 8px;
-  border-radius: 7px;
+  border-radius: 8px;
   font-size: 11px;
   font-weight: 700;
   vertical-align: -4px;
 }
 .rank-bar {
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: rgba(120, 90, 70, 0.16);
   box-shadow: inset 0 1px 2px rgba(90, 60, 40, 0.14);
@@ -580,7 +600,7 @@ GROUP BY thread_id, ip_location;`
 .rank-bar-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 0.5s ease;
+  transition: width 0.45s var(--ease, ease);
 }
 
 </style>

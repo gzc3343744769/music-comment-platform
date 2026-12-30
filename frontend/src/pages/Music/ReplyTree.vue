@@ -5,39 +5,44 @@
     </h1>
     <!-- 热门讨论 -->
     <Widget
-      title="<h5>引发讨论 <span class='fw-semi-bold'>最多的评论</span></h5>"
+      title="<h5>引发讨论最多的评论</h5>"
       custom-header
-      close
     >
       <div class="d-flex align-items-center gap-2 mb-2">
         <BFormInput
           v-model="hotSearch"
           size="sm"
           placeholder="搜索用户名…"
-          style="max-width: 240px"
+          style="max-width: 280px" aria-label="搜索用户名"
         />
-        <i
+        <button
           v-if="hotSearch"
-          class="la la-remove text-muted"
-          style="cursor: pointer"
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
           @click="hotSearch = ''"
-        />
+        >
+          清除
+        </button>
+        <small v-if="hotSearch" class="text-muted">找到 {{ hotTotal }} 条</small>
       </div>
       <div class="table-responsive">
-        <table class="table table-sm mb-0">
+        <table class="table table-sm mb-0 hot-table">
+          <colgroup><col style="width: 56px"><col style="width: 190px"><col><col style="width: 84px"></colgroup>
           <thead>
             <tr class="text-muted">
               <th>序号</th>
               <th>歌单/歌曲归属</th>
               <th>评论</th>
-              <th>回复数</th>
+              <th class="num">回复数</th>
             </tr>
           </thead>
           <tbody>
             <tr
               v-for="(row, idx) in replyHot"
               :key="row.comment_id"
-              :style="{ backgroundColor: threadColor(row.thread_id) + '1f' }"
+              class="hot-row"
+              :class="{ 'is-selected': row.comment_id === selectedRoot }"
+              @click="selectedRoot = row.comment_id"
             >
               <td>
                 <span
@@ -50,20 +55,28 @@
                   class="d-inline-block me-1 align-middle"
                   :style="{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: threadColor(row.thread_id) }"
                 />
-                <span class="text-muted small">{{ row.resource_name || row.thread_id }}</span>
-              </td>
-              <td style="max-width: 200px">
-                <span class="fw-semi-bold">{{ row.user_nickname }}：</span>
-                <span class="text-muted small">{{ row.content_preview }}</span>
+                <span class="resource-name">{{ row.resource_name || row.thread_id }}</span>
               </td>
               <td>
-                <BBadge :style="{ backgroundColor: rankColorLight(idx, replyHot.length, 0.78), color: rankColorDark(idx, replyHot.length) }">{{ row.reply_total }}</BBadge>
+                <span class="fw-semi-bold">{{ row.user_nickname }}：</span>
+                <span class="preview">{{ row.content_preview }}</span>
+              </td>
+              <td class="num">
+                <BBadge class="reply-badge" :style="{ backgroundColor: rankColorLight(idx, replyHot.length, 0.78), color: rankColorDark(idx, replyHot.length) }">{{ row.reply_total }}</BBadge>
+              </td>
+            </tr>
+            <tr v-if="!replyHot.length">
+              <td colspan="4">
+                <div class="empty-state">
+                  <i class="la la-comments empty-icon" />
+                  没有找到这个用户，换个昵称试试
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div class="d-flex align-items-center justify-content-between gap-2 mt-2 mb-0">
+      <div v-if="totalPages > 1" class="d-flex align-items-center justify-content-between gap-2 mt-2 mb-0">
         <BPagination
           v-model="hotPage"
           :total-rows="hotTotal"
@@ -76,7 +89,7 @@
           <BFormInput
             v-model="jumpPage"
             size="sm"
-            style="width: 64px"
+            style="width: 52px"
             class="text-center"
             @keyup.enter="doJump"
           />
@@ -87,21 +100,20 @@
 
     <!-- 树图 -->
     <Widget
-      class="mt-xlg"
-      title="<h5>楼中楼 <span class='fw-semi-bold'>完整回复树</span></h5>"
+      
+      title="<h5>楼中楼完整回复树</h5>"
       custom-header
-      close
     >
       <div class="d-flex align-items-center gap-3 mb-2">
-        <span class="text-muted small text-nowrap">楼主：</span>
+        <span class="small fw-semi-bold text-nowrap">楼主</span>
         <BFormSelect
           v-model="selectedRoot"
           size="sm"
           class="flex-grow-1"
-          style="min-width: 0"
+          style="min-width: 0; max-width: 560px"
           :options="rootOptions"
         />
-        <span class="text-muted small text-nowrap">depth = {{ maxDepth }}，节点 {{ nodeCount }} 个（递归保险丝 depth&lt;20 防环）</span>
+        <span class="meta-chip">深度 {{ maxDepth }}</span><span class="meta-chip">节点 {{ nodeCount }}</span>
       </div>
       <BAlert
         v-if="nodeCount <= 1"
@@ -109,19 +121,21 @@
         variant="warning"
         class="small py-2 mb-2"
       >
-        <small>
-          该根评论暂无回复链。采集端已接入官方评论时间线通道
-          （beReplied 指向即时父评论，可还原"回复-回复"的孙子链），
-          重新执行一次采集后，此树会自动展开完整回复链。
-        </small>
+        <small>该根评论暂无回复链，重新采集后会自动展开。</small>
       </BAlert>
       <VChart
         :option="treeOption"
         autoresize
-        style="height: 560px"
+        :style="{ height: treeHeight }"
       />
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-1">
+        <small class="text-muted">滚轮缩放 · 拖拽平移 · 点击节点折叠/展开</small>
+        <span class="depth-legend">
+          <span v-for="(c, i) in DEPTH_COLORS" :key="i"><i :style="{ background: c }" />{{ ['楼主', '一级', '二级', '三级', '四级+'][i] }}</span>
+        </span>
+      </div>
       <SqlSnippet
-        class="m-3 mb-2"
+        class="mt-3"
         :sql="treeQuerySql"
         op="WITH RECURSIVE"
         label="递归查询 —— 楼中楼回复链展开（/api/reply-tree）"
@@ -205,7 +219,6 @@ watch(hotSearch, () => {
 
 onMounted(() => {
   filterStore.loadOptions()
-  fetchReplyHot(1)
 })
 
 // 全局资源筛选变化：回到第 1 页并同步根评论
@@ -263,10 +276,11 @@ function countNodes(n: ReplyNode): number {
 }
 
 const maxDepth = computed(() => maxDepthOf(tree.value))
+const treeHeight = computed(() => `${Math.min(620, Math.max(440, 380 + maxDepth.value * 70))}px`)
 const nodeCount = computed(() => countNodes(tree.value))
 
 // 各层级节点配色：楼主蓝 / 一级回复绿 / 二级橙 / 三级紫 / 四级及以上红
-const DEPTH_COLORS = ['#e88a68', '#25c6da', '#e8b04e', '#b08fc4', '#7fc8a9']
+const DEPTH_COLORS = ['#d96f4e', '#e88a68', '#e8a94e', '#d194ae', '#a58fd0']
 
 function toEchartsNode(n: ReplyNode): Record<string, unknown> {
   return {
@@ -274,8 +288,9 @@ function toEchartsNode(n: ReplyNode): Record<string, unknown> {
     value: n.content,
     depth: n.depth,
     liked: n.liked_count,
-    itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)], borderColor: '#fff', borderWidth: 2, shadowBlur: 8, shadowColor: 'rgba(120,70,40,0.35)' },
-    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 14)}${n.content.length > 14 ? '…' : ''}}`, rich: { a: { fontWeight: 'bold', fontSize: 12, color: '#23272f', lineHeight: 20, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 }, b: { fontSize: 10, color: '#3d434e', lineHeight: 16, textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 } } },
+    symbolSize: n.depth === 0 ? 20 : Math.min(17, Math.max(11, 9 + Math.log10((n.liked_count || 0) + 10) * 2.2)),
+    itemStyle: { color: DEPTH_COLORS[Math.min(n.depth, DEPTH_COLORS.length - 1)], borderColor: 'rgba(255,255,255,0.9)', borderWidth: 1.5, shadowBlur: 6, shadowColor: 'rgba(90,50,30,0.25)' },
+    label: { formatter: `{a|${n.user_nickname}}\n{b|${n.content.slice(0, 18)}${n.content.length > 18 ? '…' : ''}}`, rich: { a: { fontWeight: 600, fontSize: 13, color: '#23272f', lineHeight: 20, textBorderColor: 'rgba(255,252,248,0.8)', textBorderWidth: 1.5 }, b: { fontSize: 11, color: '#2c313a', lineHeight: 16, textBorderColor: 'rgba(255,252,248,0.75)', textBorderWidth: 1.5 } } },
     children: n.children.map(toEchartsNode),
   }
 }
@@ -292,20 +307,20 @@ const treeOption = computed(() => ({
     trigger: 'item',
     enterable: true,               // 允许鼠标进入弹窗，滚轮可滚动长内容
     confine: true,
-    backgroundColor: 'rgba(24, 28, 52, 0.96)',   // 适配页面深色主题
-    borderColor: '#e88a68',
+    backgroundColor: 'rgba(43, 33, 28, 0.93)',
+    borderColor: 'rgba(255,217,198,0.28)',
     borderWidth: 1,
     padding: [10, 14],
     textStyle: { color: '#2a2e35' },
-    extraCssText: 'white-space: normal; word-break: break-word; box-shadow: 0 4px 16px rgba(0,0,0,.4);',
+    extraCssText: 'white-space: normal; word-break: break-word; border-radius: 12px; box-shadow: 0 12px 32px rgba(60,40,25,.28); backdrop-filter: blur(12px);',
     // 排版：用户名置顶（层级色）→ 评论内容框（定宽、超限滚动、未超自适应）→ 点赞/层数置底
     formatter: (p: any) => {
       const color = DEPTH_COLORS[Math.min(p.data.depth, DEPTH_COLORS.length - 1)]
       return (
-        `<div style="width: 300px;">`
+        `<div style="width: 260px;">`
         + `<div style="font-weight: 700; font-size: 14px; color: ${color}; margin-bottom: 6px;">${escHtml(p.data.name)}</div>`
-        + `<div style="background: rgba(255,255,255,.07); border-radius: 6px; padding: 8px 10px; max-height: 120px; overflow-y: auto; font-size: 12px; line-height: 1.6; color: #dfe3f2;">${escHtml(p.data.value)}</div>`
-        + `<div style="margin-top: 6px; font-size: 11px; color: #8a93ab;">赞 ${p.data.liked} · 第 ${p.data.depth} 层</div>`
+        + `<div style="background: rgba(255,255,255,.08); border-radius: 8px; padding: 8px 10px; max-height: 120px; overflow-y: auto; font-size: 12.5px; line-height: 1.65; color: #f3e7da;">${escHtml(p.data.value)}</div>`
+        + `<div style="margin-top: 6px; font-size: 11px; color: #cbb8a8;">♥ ${Number(p.data.liked).toLocaleString()} · 第 ${p.data.depth} 层</div>`
         + `</div>`
       )
     },
@@ -315,18 +330,19 @@ const treeOption = computed(() => ({
     data: [toEchartsNode(tree.value)],
     // 纵向布局：父节点在上，子节点横向平铺在下方
     orient: 'TB',
-    left: '4%',
-    right: '4%',
-    top: '10%',
-    bottom: '14%',
+    left: '10%',
+    right: '10%',
+    top: '12%',
+    bottom: '16%',
     symbol: 'circle',
     symbolSize: 14,
     roam: true,          // 滚轮缩放 + 拖拽平移，看清多层级内容
     expandAndCollapse: true,
     initialTreeDepth: 3,
-    lineStyle: { width: 2, curveness: 0.4, color: 'rgba(163,74,36,0.45)' },
-    label: { position: 'top', distance: 10, color: '#23272f', textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 },
-    leaves: { label: { position: 'bottom', distance: 10, color: '#23272f', textBorderColor: 'rgba(255,255,255,0.95)', textBorderWidth: 2 } },
+    lineStyle: { width: 1.5, curveness: 0.25, color: 'rgba(163,74,36,0.38)' },
+    emphasis: { focus: 'ancestor', itemStyle: { borderColor: '#25c6da', borderWidth: 3 }, lineStyle: { width: 2.5, color: 'rgba(217,111,78,0.75)' } },
+    label: { position: 'top', distance: 12, color: '#23272f', textBorderColor: 'rgba(255,252,248,0.8)', textBorderWidth: 1.5 },
+    leaves: { label: { position: 'bottom', distance: 12, color: '#23272f', textBorderColor: 'rgba(255,252,248,0.8)', textBorderWidth: 1.5 } },
   }],
 }))
 
@@ -374,10 +390,20 @@ SELECT comment_id, reply_to_id, depth FROM reply_cte;`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 26px;
+  min-width: 24px;
+  height: 24px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: 8px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+.hot-table { table-layout: fixed; }
+.hot-row { cursor: pointer; }
+.hot-row.is-selected { background: rgba(232, 138, 104, calc(0.1 + var(--halo, 0) * 0.1)); box-shadow: inset 3px 0 0 #d96f4e; }
+.resource-name { font-size: 13px; font-weight: 500; }
+.preview { font-size: 13px; color: rgba(26, 29, 34, 0.78); }
+.reply-badge { min-width: 30px; }
+.meta-chip { font-size: 12px; font-weight: 550; padding: 4px 10px; border-radius: 999px; background: rgba(255,251,247,calc(0.3 + var(--halo,0)*0.45)); border: 1px solid rgba(120,90,70,0.25); white-space: nowrap; }
+.depth-legend { display: inline-flex; gap: 12px; font-size: 11.5px; color: var(--card-ink-dim, #555); }
+.depth-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.75); }
 </style>

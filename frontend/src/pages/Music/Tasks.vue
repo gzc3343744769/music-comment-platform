@@ -14,7 +14,7 @@
       @close="onWidgetClose('targets')"
     >
       <BForm
-        class="px-2 pb-2 d-flex flex-wrap gap-2 align-items-end align-form"
+        class="pb-3 d-flex flex-wrap gap-2 align-items-end align-form"
         @submit.prevent="onAddTarget"
       >
         <BFormGroup
@@ -104,13 +104,13 @@
         </table>
       </div>
       <SqlSnippet
-        class="m-3 mb-2"
+        class="mt-3"
         :sql="targetUpsertSql"
         op="INSERT"
         label="添加目标 —— 白名单写入（INSERT ... ON DUPLICATE KEY UPDATE）"
       />
       <SqlSnippet
-        class="m-3 mt-0"
+        class="mt-2"
         :sql="targetDeleteSql"
         op="DELETE"
         label="移除目标 —— 级联清除评论/快照/任务（事务）"
@@ -127,7 +127,7 @@
       @close="onWidgetClose('schedule')"
     >
       <BForm
-        class="px-2 pb-2 d-flex flex-wrap gap-3 align-items-end align-form"
+        class="pb-3 d-flex flex-wrap gap-3 align-items-end align-form"
         @submit.prevent="onSaveSchedule"
       >
         <BFormGroup
@@ -262,7 +262,7 @@
         </BAlert>
       </div>
       <SqlSnippet
-        class="m-3 mb-2"
+        class="mt-3"
         :sql="batchCollectSql"
         op="INSERT"
         label="立即采集 —— 批量登记（search_history + crawl_task，来源 manual）"
@@ -321,29 +321,29 @@
                 </td>
                 <td>
                   <BBadge :variant="t.task_type === 'full' ? 'secondary' : 'info'">
-                    {{ t.task_type }}
+                    {{ t.task_type === 'full' ? '全量' : '增量' }}
                   </BBadge>
                 </td>
                 <td>
-                  <BBadge :variant="statusVariant(t.status)">
-                    {{ t.status }}
+                  <BBadge :variant="statusVariant(t.status)" :title="t.status">
+                    {{ statusLabel(t.status) }}
                   </BBadge>
                 </td>
                 <td>
-                  <BBadge :variant="t.trigger_source === 'auto' ? 'secondary' : 'warning'">
+                  <BBadge :variant="'secondary'">
                     {{ t.trigger_source === 'auto' ? '自动' : '手动' }}
                   </BBadge>
                 </td>
                 <td style="min-width: 110px">
                   <BProgress
                     v-if="t.total_pages"
-                    style="height: 5px"
-                    :variant="t.status === 'failed' ? 'danger' : 'success'"
+                    style="height: 6px"
+                    :variant="t.status === 'failed' ? 'danger' : t.status === 'running' ? 'info' : 'success'"
                     :value="Math.round((t.done_pages / t.total_pages) * 100)"
                     :max="100"
                   />
                   <small class="text-muted">
-                    {{ t.done_pages }}/{{ t.total_pages ?? '—' }} 页
+                    {{ t.done_pages }}/{{ t.total_pages ?? '—' }} 页<template v-if="t.total_pages"> · {{ Math.round((t.done_pages / t.total_pages) * 100) }}%</template>
                   </small>
                 </td>
                 <td>{{ t.comment_count }}</td>
@@ -385,7 +385,7 @@
                         <td>{{ l.got_count }} 条</td>
                         <td>
                           <BBadge :variant="l.status === 'ok' ? 'success' : l.status === 'empty' ? 'warning' : 'danger'">
-                            {{ l.status }}
+                            {{ l.status === 'ok' ? '成功' : l.status === 'empty' ? '空页' : '失败' }}
                           </BBadge>
                         </td>
                         <td>{{ l.elapsed_ms }} ms</td>
@@ -408,7 +408,7 @@
         </table>
       </div>
       <SqlSnippet
-        class="m-3 mb-2"
+        class="mt-3"
         :sql="taskLogSql"
         op="SELECT"
         label="查询 —— 任务状态机 / 逐页日志（crawl_task / crawl_log）"
@@ -639,6 +639,10 @@ function resourceLabel(threadId: string): string {
 
 function statusVariant(status: string): 'success' | 'info' | 'danger' | 'secondary' {
   return status === 'success' ? 'success' : status === 'running' ? 'info' : status === 'failed' ? 'danger' : 'secondary'
+}
+
+function statusLabel(status: string): string {
+  return ({ success: '成功', running: '运行中', failed: '失败', pending: '等待中' } as Record<string, string>)[status] ?? status
 }
 
 function onWidgetClose(id: SectionId) {
