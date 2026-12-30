@@ -39,7 +39,12 @@
               :key="row.comment_id"
               :style="{ backgroundColor: threadColor(row.thread_id) + '1f' }"
             >
-              <td class="text-muted">{{ (hotPage - 1) * HOT_PER_PAGE + idx + 1 }}</td>
+              <td>
+                <span
+                  class="rank-pill fw-semi-bold"
+                  :style="{ backgroundColor: rankColorLight(idx, replyHot.length, 0.72), color: rankColorDark(idx, replyHot.length) }"
+                >{{ (hotPage - 1) * HOT_PER_PAGE + idx + 1 }}</span>
+              </td>
               <td class="text-nowrap">
                 <span
                   class="d-inline-block me-1 align-middle"
@@ -52,7 +57,7 @@
                 <span class="text-muted small">{{ row.content_preview }}</span>
               </td>
               <td>
-                <BBadge variant="warning">{{ row.reply_total }}</BBadge>
+                <BBadge :style="{ backgroundColor: rankColorLight(idx, replyHot.length, 0.78), color: rankColorDark(idx, replyHot.length) }">{{ row.reply_total }}</BBadge>
               </td>
             </tr>
           </tbody>
@@ -134,6 +139,7 @@ import { setupEcharts } from './echartsSetup'
 import { musicApi, type ReplyNode } from '@/api/music'
 import { useResourceFilterStore } from '@/store/resourceFilter'
 import { storeToRefs } from 'pinia'
+import { rankColorDark, rankColorLight } from './rankColors'
 
 setupEcharts()
 
@@ -357,3 +363,16 @@ WITH RECURSIVE reply_cte AS (
 SELECT comment_id, reply_to_id, depth FROM reply_cte;`
 </script>
 
+<style scoped>
+/* 讨论榜名次胶囊：与热评榜同一套排名递进色，行内 style 注入 */
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+</style>

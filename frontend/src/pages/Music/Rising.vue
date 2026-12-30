@@ -57,8 +57,8 @@
             >
               <td>
                 <span
-                  class="fw-semi-bold"
-                  :class="idx < 3 ? 'rank-top' : 'text-muted'"
+                  class="rank-pill fw-semi-bold"
+                  :style="{ backgroundColor: rankColorLight(idx, rows.length, 0.72), color: rankColorDark(idx, rows.length) }"
                 >{{ idx + 1 }}</span>
               </td>
               <td class="text-nowrap">
@@ -69,15 +69,21 @@
               </td>
               <td class="text-nowrap">
                 <span class="text-muted">{{ row.prev_liked }}</span>
-                <i class="la la-arrow-right mx-1 rotate-315" style="color: #d96f4e" />
+                <i
+                  class="la la-arrow-right mx-1 rotate-315"
+                  :style="{ color: rankColor(idx, rows.length) }"
+                />
                 <span class="fw-semi-bold">{{ row.cur_liked }}</span>
                 <BBadge
-                  variant="success"
                   class="ms-1"
+                  :style="{ backgroundColor: rankColorLight(idx, rows.length, 0.78), color: rankColorDark(idx, rows.length) }"
                 >+{{ row.likes_gained }}</BBadge>
               </td>
               <td>
-                <span class="fw-semi-bold">{{ row.likes_per_hour }}</span>
+                <span
+                  class="fw-semi-bold"
+                  :style="{ color: rankColorDark(idx, rows.length) }"
+                >{{ row.likes_per_hour }}</span>
               </td>
               <td class="text-nowrap">
                 <span
@@ -136,6 +142,7 @@ import { musicApi, type RisingRow } from '@/api/music'
 import { useResourceFilterStore } from '@/store/resourceFilter'
 import { storeToRefs } from 'pinia'
 import { threads } from './mock'
+import { rankColor, rankColorDark, rankColorLight } from './rankColors'
 
 setupEcharts()
 
@@ -234,10 +241,24 @@ const barOption = computed(() => ({
   },
   series: [{
     type: 'bar',
-    data: rows.value.map((r) => r.likes_per_hour),
-    itemStyle: { color: { type: 'linear', x: 0, y: 0, x2: 1, y2: 0, colorStops: [{ offset: 0, color: '#f4b183' }, { offset: 1, color: '#d96f4e' }] }, borderRadius: [0, 7, 7, 0] },
+    // 每条评论按名次取递进色（榜首陶土最热 → 桃/琥珀/玫瑰/紫/蓝 → 薄荷），
+    // 与下方榜单的名次胶囊、徽章同色对应；数值标签用同色深一档保证可读
+    data: rows.value.map((r, idx) => ({
+      value: r.likes_per_hour,
+      itemStyle: {
+        color: {
+          type: 'linear', x: 0, y: 0, x2: 1, y2: 0,
+          colorStops: [
+            { offset: 0, color: rankColorLight(idx, rows.value.length) },
+            { offset: 1, color: rankColor(idx, rows.value.length) },
+          ],
+        },
+        borderRadius: [0, 7, 7, 0],
+      },
+      label: { color: rankColorDark(idx, rows.value.length) },
+    })),
     barWidth: 14,
-    label: { show: true, position: 'right', color: '#a34a24', fontWeight: 600 },
+    label: { show: true, position: 'right', fontWeight: 600 },
   }],
 }))
 
@@ -315,5 +336,15 @@ WHERE p.is_current = 1
 }
 </style>
 <style scoped>
-.rank-top { color: #c2512f; }
+/* 名次胶囊：底色/字色按排名递进（与柱状图同色），行内 style 注入 */
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
 </style>
