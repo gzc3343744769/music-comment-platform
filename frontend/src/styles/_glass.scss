@@ -2328,10 +2328,15 @@ html.theme-glass ::-webkit-scrollbar-thumb:hover {
    层级只靠明度/字重（前级退让、末项桃色微强调），可读靠顶部
    scrim + 一层柔和字影，不加黑描边。资源筛选胶囊同语言统一。 */
 html.theme-glass .content-breadcrumb {
-  padding: 3px 11px;
+  /* 定高 + line-height:1 严格居中：1.55 的半行距叠 CJK 基线会让
+     字形视觉重心偏上（用户特写反馈），胶囊高度改由 min-height 定 */
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 11px;
   margin-bottom: 8px;
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1;
   letter-spacing: 0.01em;
   background: rgba(52, 36, 26, calc(var(--glass-alpha) * 0.18 + var(--halo) * 0.1));
   border: 1px solid rgba(255, 240, 226, calc(0.14 + var(--halo) * 0.14));
@@ -2346,10 +2351,25 @@ html.theme-glass .content-breadcrumb {
     border-color: rgba(255, 240, 226, calc(0.2 + var(--halo) * 0.16));
   }
 
+  /* 内层 ol.breadcrumb 自带 margin-bottom:1.5rem 会撑高胶囊、
+     把文字顶到上沿——这才是「没居中」的真凶，清零 */
+  .breadcrumb {
+    margin: 0;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+  }
+
   .breadcrumb-item,
   .breadcrumb-item a {
     color: rgba(255, 251, 246, calc(0.66 + var(--halo) * 0.2)) !important;
     font-weight: 500;
+    line-height: 1;
   }
 
   /* 首项只是分组名（无链接被标 active）：退让，不与末项抢强调 */
@@ -2377,6 +2397,8 @@ html.theme-glass .content-breadcrumb {
 
     &::before {
       content: '›';
+      float: none;
+      line-height: 1;
       padding-right: 7px;
       color: rgba(255, 240, 226, calc(0.34 + var(--halo) * 0.16)) !important;
       font-weight: 400;
@@ -2387,6 +2409,10 @@ html.theme-glass .content-breadcrumb {
 /* 资源筛选胶囊与面包屑同语言：暖微 tint + 发丝边 + 轻模糊 */
 html.theme-glass .app-header .nav-item.dropdown > .nav-link,
 html.theme-glass .app-header .dropdown-toggle {
+  /* 与面包屑同理：flex 居中 + line-height:1，图标/文字/徽标同轴 */
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
   background: rgba(52, 36, 26, calc(var(--glass-alpha) * 0.18 + var(--halo) * 0.1));
   border-color: rgba(255, 240, 226, calc(0.14 + var(--halo) * 0.14));
   -webkit-backdrop-filter: blur(4px) saturate(125%);

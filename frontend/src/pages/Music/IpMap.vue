@@ -342,16 +342,16 @@ function renderMap() {
   const maxVal = Math.max(...rows.value.map((r) => r.comment_count), 1)
   polygonSeries.mapPolygons.template.setAll({
     tooltipText: '{name}：{value} 条',
-    // alpha 0：无数据省份只留一层极淡暖白，壁纸透出来
-    fill: am5.color('rgba(255, 251, 247, 0.1)'),
-    stroke: am5.color('rgba(146, 84, 54, 0.35)'),
+    // alpha 0：无数据省份只留一层极淡天蓝，壁纸透出来；省界深天蓝细线
+    fill: am5.color('rgba(205, 232, 250, 0.14)'),
+    stroke: am5.color('rgba(30, 88, 132, 0.55)'),
     strokeOpacity: 1,
     strokeWidth: 0.7,
     templateField: 'polygonSettings',
   })
-  // 悬停高亮为主题桃色（借鉴映序行悬停点亮首列的反馈方式）
+  // 悬停高亮为深天蓝描边
   polygonSeries.mapPolygons.template.states.create('hover', {
-    stroke: am5.color('#d96f4e'),
+    stroke: am5.color('#0b6cb8'),
     strokeWidth: 1.6,
   })
 
@@ -361,8 +361,8 @@ function renderMap() {
     name: r.ip_location,
     value: r.comment_count,
     polygonSettings: {
-      fill: am5.color(0xd96f4e),
-      fillOpacity: colorFor(r.comment_count, maxVal),
+      fill: am5.color(skyColorFor(r.comment_count, maxVal)),
+      fillOpacity: skyOpacityFor(r.comment_count, maxVal),
     },
   }))
   polygonSeries.data.setAll(data)
@@ -370,9 +370,27 @@ function renderMap() {
   chart.appear(600, 30)
 }
 
-function colorFor(v: number, max: number): number {
-  // 透明度色阶：低值省壁纸透出，高值省桃色发光——地图不删壁纸
-  return 0.14 + Math.sqrt(v / max) * 0.6
+// 天蓝色渐变色阶（用户指定）：低值浅天蓝 → 中值天蓝 → 高值深天蓝，
+// 明度 + 透明度双通道拉开，省份差异一眼可辨；√ 压缩避免低值全糊成一片
+const SKY_STOPS: [number, number, number][] = [
+  [168, 216, 245], // #a8d8f5 浅天蓝
+  [63, 167, 224], //  #3fa7e0 天蓝
+  [11, 108, 184], //  #0b6cb8 深天蓝
+]
+function skyT(v: number, max: number): number {
+  return Math.sqrt(Math.min(Math.max(v / max, 0), 1))
+}
+function skyColorFor(v: number, max: number): string {
+  const t = skyT(v, max) * (SKY_STOPS.length - 1)
+  const i = Math.min(Math.floor(t), SKY_STOPS.length - 2)
+  const f = t - i
+  const [r1, g1, b1] = SKY_STOPS[i]
+  const [r2, g2, b2] = SKY_STOPS[i + 1]
+  const mix = (a: number, b: number) => Math.round(a + (b - a) * f)
+  return `rgb(${mix(r1, r2)}, ${mix(g1, g2)}, ${mix(b1, b2)})`
+}
+function skyOpacityFor(v: number, max: number): number {
+  return 0.58 + skyT(v, max) * 0.42
 }
 
 function provinceId(englishName?: string): string | undefined {
@@ -561,7 +579,7 @@ GROUP BY thread_id, ip_location;`
 .score-num { min-width: 36px; }
 .map-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
 .map-legend { display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 550; padding: 5px 11px; border-radius: 999px; background: rgba(255,251,247,calc(0.3 + var(--halo,0)*0.45)); border: 1px solid rgba(120,90,70,0.22); }
-.legend-bar { width: 84px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(217,111,78,0.16), rgba(217,111,78,0.78)); }
+.legend-bar { width: 84px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, rgba(168,216,245,0.62), rgba(63,167,224,0.85), rgba(11,108,184,1)); }
 .legend-max { opacity: 0.75; margin-left: 4px; }
 .formula-note { line-height: 1.7; max-width: 78ch; }
 
