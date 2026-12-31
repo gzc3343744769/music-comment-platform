@@ -2320,3 +2320,82 @@ html.theme-glass ::-webkit-scrollbar-thumb:hover {
   html.theme-glass .widget .form-control,
   html.theme-glass .widget .form-select { min-height: 42px; font-size: 14px; }
 }
+
+/* —— 面包屑轻盈化：去蓝灰实心大胶囊，改近乎无底的暖玻璃细胶囊 ——
+   病因：0% 时旧底色 30% 暗色 + 12px 强模糊，压在蓝天壁纸上糊成
+   蓝灰实块；首项无链接被当 active 染桃加粗，与末项两头都重。
+   改法：底色降到暖棕微 tint、模糊收至 6px 保壁纸锐利、高度收紧，
+   层级只靠明度/字重（前级退让、末项桃色微强调），可读靠顶部
+   scrim + 一层柔和字影，不加黑描边。资源筛选胶囊同语言统一。 */
+html.theme-glass .content-breadcrumb {
+  padding: 3px 11px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+  background: rgba(52, 36, 26, calc(var(--glass-alpha) * 0.18 + var(--halo) * 0.1));
+  border: 1px solid rgba(255, 240, 226, calc(0.14 + var(--halo) * 0.14));
+  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  backdrop-filter: blur(4px) saturate(125%);
+  text-shadow: 0 1px 3px rgba(24, 16, 12, calc(var(--halo) * 0.42));
+  transition: background-color var(--dur, 0.17s) var(--ease, ease),
+    border-color var(--dur, 0.17s) var(--ease, ease);
+
+  &:hover {
+    background: rgba(52, 36, 26, calc(var(--glass-alpha) * 0.22 + var(--halo) * 0.15));
+    border-color: rgba(255, 240, 226, calc(0.2 + var(--halo) * 0.16));
+  }
+
+  .breadcrumb-item,
+  .breadcrumb-item a {
+    color: rgba(255, 251, 246, calc(0.66 + var(--halo) * 0.2)) !important;
+    font-weight: 500;
+  }
+
+  /* 首项只是分组名（无链接被标 active）：退让，不与末项抢强调 */
+  .breadcrumb-item.active:not(:last-child) {
+    color: rgba(255, 251, 246, calc(0.6 + var(--halo) * 0.18)) !important;
+    font-weight: 500;
+  }
+
+  .breadcrumb-item.active:last-child {
+    color: #ffdcC8 !important;
+    font-weight: 600;
+  }
+
+  .breadcrumb-item a {
+    transition: color var(--dur, 0.17s) var(--ease, ease);
+
+    &:hover {
+      color: #ffd9c6 !important;
+      text-decoration: none;
+    }
+  }
+
+  .breadcrumb-item + .breadcrumb-item {
+    padding-left: 7px;
+
+    &::before {
+      content: '›';
+      padding-right: 7px;
+      color: rgba(255, 240, 226, calc(0.34 + var(--halo) * 0.16)) !important;
+      font-weight: 400;
+    }
+  }
+}
+
+/* 资源筛选胶囊与面包屑同语言：暖微 tint + 发丝边 + 轻模糊 */
+html.theme-glass .app-header .nav-item.dropdown > .nav-link,
+html.theme-glass .app-header .dropdown-toggle {
+  background: rgba(52, 36, 26, calc(var(--glass-alpha) * 0.18 + var(--halo) * 0.1));
+  border-color: rgba(255, 240, 226, calc(0.14 + var(--halo) * 0.14));
+  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  backdrop-filter: blur(4px) saturate(125%);
+  text-shadow: 0 1px 3px rgba(24, 16, 12, calc(var(--halo) * 0.42));
+  transition: background-color var(--dur, 0.17s) var(--ease, ease),
+    border-color var(--dur, 0.17s) var(--ease, ease);
+
+  &:hover {
+    background: rgba(232, 138, 104, 0.26);
+  }
+}
