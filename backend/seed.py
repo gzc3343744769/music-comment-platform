@@ -161,8 +161,8 @@ def main():
                 "INSERT INTO song (song_id,name,artists,album_name,duration_ms,"
                 "last_crawled_at,crawl_status) VALUES (%s,%s,%s,%s,%s,%s,%s)",
                 (t["id"], t["name"], m["artists"], m["album"], m["duration_ms"], NOW - DAY, "fresh"))
-    cur.execute("INSERT INTO playlist_song VALUES (2933222749,186016,3),(2933222749,25906124,17),"
-                "(7487805161,25906124,5),(7487805161,186016,41)")
+    cur.execute("INSERT INTO playlist_song VALUES (7368188750,1851652156,3),(7368188750,1827600686,17),"
+                "(783605057,1827600686,5),(783605057,1851652156,41)")
 
     # ---------- 用户 ----------
     N_USERS = 940
